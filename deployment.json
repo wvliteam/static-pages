@@ -1,8 +1,8 @@
 {
-  "main_sha": "b355249cd61b634aa977f1d80d41f32f53df2997",
+  "main_sha": "067710dd016705e8d310d428d5b41c4d8175da9f",
   "production_sha256": {
     "CNAME": "e2575e6d4a429a00ede1a43a19f9b392237cd1450fe2257735a76f3021245116",
-    "index.html": "a4cc807b9f14ff42ed87d6706f1783495c438d7bfce287294032cf1ea66a3153",
+    "index.html": "487560670d0ca133d18f387ab950c8542c02d48a90446152b2910af0f40a288f",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "reports/portfolio-flash/2026-11-27/090119/index.html": "dd0e6d378db85148b6c856d4a59cd9fc740a019a8047f6d72bee9bb97bbfa28e",
     "reports/portfolio-flash/2026-11-27/120025/index.html": "01b940c1b3fee628bd6f7559d876e804b3828a9680cad1af0c850a4f5a1b5a7e",
@@ -11,6 +11,7 @@
     "reports/portfolio-flash/2026-11-24/2330/index.html": "c7187d64481b493cfdd060aa0c4322723147f41f60802505d437e9d305d0c9f6",
     "reports/portfolio-flash/2026-11-24/1600/index.html": "aadb5ded9772576a55097c10199d113ea901c99630a893c11c5e34b22cfbaed0",
     "reports/portfolio-flash/2026-11-24/2100/index.html": "a1bcb278858e3f042a18f2ab273ec9eb435ef926dc3d9c30aaa92c07aafcf5d5",
+    "reports/portfolio-flash/2026-12-08/134611/index.html": "84ce2ea535db2798397f703e11720058bd99812eed2b841507b0ef2caad54717",
     "reports/portfolio-flash/2026-11-26/210156/index.html": "940790ab116dd64bd6319c91dabc84eb90f588d10f52d6b8fc3d2a1c9f2724fb",
     "reports/portfolio-flash/2026-11-26/160052/index.html": "6bf04882f8fcb3b75c14a807cf8e9934ccbad51185b73489ba521406ab776a3f",
     "reports/portfolio-flash/2026-11-26/233120/index.html": "c716dc0547a1d325089439ad430964dcccf85cbccde44b68fb4c654a1c08d6e0",
