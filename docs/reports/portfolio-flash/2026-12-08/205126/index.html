@@ -1,0 +1,3909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财经快讯 · 专业盯盘座舱</title>
+<style>
+:root{
+  --bg:#f3f0ea;--card:#fffdf9;--card-subtle:#f8f5ef;--ink:#172333;--sub:#66717d;
+  --line:#d7d1c7;--line-subtle:#ebe6de;
+  --up:#b42318;--upbg:#fcedeb;--upborder:#e7b9b3;
+  --down:#26734d;--downbg:#e8f3ec;--downborder:#b8d7c3;
+  --neu:#5f6974;--neubg:#f3f0ea;--neuborder:#d7d1c7;
+  --wait:#906b1b;--waitbg:#f8f1dc;--waitborder:#ddc889;
+  --alert:#9a3412;--alertbg:#fff3eb;--alertborder:#f0b28a;
+  --pos:#0f766e;--posbg:#eaf7f5;--posborder:#99d5cc;
+  --accent:#173f5f;--accentbg:#e8f0f4;--accentborder:#b6ccd8;
+  --purple:#725567;--purplebg:#f2eaf0;--purpleborder:#d9c1d0;
+  --live:#1a7f37;--livebg:#dafbe1;
+  --mono:ui-monospace,SFMono-Regular,"Roboto Mono",Menlo,Monaco,Consolas,monospace;
+  --radius-sm:3px;--radius:6px;--radius-lg:8px;
+  --shadow:0 1px 2px rgba(23,35,51,.05),0 5px 18px rgba(23,35,51,.035);
+  --display:ui-serif,Georgia,"Songti SC","STSong",serif;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;padding:18px 16px 56px;background:var(--bg);color:var(--ink);
+  font:13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1160px;margin:0 auto}
+
+/* 金融等宽数字 */
+.num,.code,.time,.price,.chg{font-variant-numeric:tabular-nums;font-family:var(--mono)}
+
+.skip-link{position:fixed;top:-80px;left:12px;z-index:20;padding:8px 14px;background:var(--accent);color:#fff;border-radius:var(--radius-sm);text-decoration:none;font-weight:700}
+.skip-link:focus{top:12px}
+
+/* 顶部标题区 */
+.top-header{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;padding:0 0 11px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px}
+.title-group{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.back-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--accent);text-decoration:none;padding:4px 8px;border:1px solid var(--accentborder);border-radius:var(--radius-sm);background:var(--accentbg);white-space:nowrap}
+.back-link:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.back-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.main-title{font-family:var(--display);font-size:21px;font-weight:700;margin:0;display:flex;align-items:center;gap:8px;letter-spacing:-0.4px}
+.node-badge{background:var(--accent);color:#fff;padding:4px 7px;border-radius:var(--radius-sm);font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.02em}
+.header-meta{font-size:11px;color:var(--sub);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+.btn-copy{
+  background:transparent;border:1px solid var(--accent);border-radius:var(--radius-sm);
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  width:28px;height:28px;padding:0;color:var(--accent);cursor:pointer;
+  transition:all .12s ease;
+}
+.btn-copy:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* 状态徽标 */
+.badge{display:inline-block;border-radius:var(--radius-sm);padding:2px 5px;font-size:10px;font-weight:600;white-space:nowrap;line-height:1.25}
+.b-live{background:var(--livebg);color:var(--live);border:1px solid var(--downborder)}
+.b-pre{background:var(--waitbg);color:var(--wait);border:1px solid var(--waitborder)}
+.b-closed{background:var(--neubg);color:var(--sub);border:1px solid var(--line)}
+.b-history{background:var(--purplebg);color:var(--purple);border:1px solid var(--purpleborder)}
+
+.tag-up{color:var(--up);background:var(--upbg);border:1px solid var(--upborder);font-weight:700}
+.tag-down{color:var(--down);background:var(--downbg);border:1px solid var(--downborder);font-weight:700}
+.tag-neu{color:var(--neu);background:var(--neubg);border:1px solid var(--neuborder)}
+.tag-warn{color:var(--wait);background:var(--waitbg);border:1px solid var(--waitborder);font-weight:700}
+.tag-alert{color:var(--alert);background:var(--alertbg);border:1px solid var(--alertborder);font-weight:700}
+.tag-pos{color:var(--pos);background:var(--posbg);border:1px solid var(--posborder);font-weight:700}
+.tag-info{color:var(--accent);background:var(--accentbg);border:1px solid var(--accentborder);font-weight:700}
+
+.dot-live{width:5px;height:5px;border-radius:50%;background:var(--live);display:inline-block;animation:pulse-dot 1.8s infinite}
+@keyframes pulse-dot{
+  0%{transform:scale(0.95);box-shadow:0 0 0 0 rgba(26,127,55,0.7)}
+  70%{transform:scale(1);box-shadow:0 0 0 3px rgba(26,127,55,0)}
+  100%{transform:scale(0.95);box-shadow:0 0 0 0 rgba(26,127,55,0)}
+}
+
+/* 章节通用标题 */
+.sec-head{
+  font-family:var(--display);font-size:15px;font-weight:700;margin:18px 0 8px;padding:0 0 6px;
+  border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+}
+.sec-head > span:first-child{display:flex;align-items:center;gap:7px}
+.sec-head > span:first-child::before{content:"";width:4px;height:15px;background:var(--accent);display:inline-block;border-radius:1px}
+.sec-head > span:last-child{font-family:inherit;font-size:11px!important;font-weight:500;color:var(--sub)!important;white-space:nowrap}
+
+/* 1. 首屏 KPI 概览条 */
+.kpi-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.kpi-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:9px 11px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:3px;
+}
+.kpi-label{font-size:10.5px;color:var(--sub);font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:4px}
+.kpi-val{font-size:18px;font-weight:800;font-family:var(--mono);line-height:1.2}
+.kpi-sub{font-size:10.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 首屏决策区 */
+.hero-matrix{
+  background:var(--card);border:1px solid var(--line);border-top:4px solid var(--accent);
+  border-radius:var(--radius-lg);padding:12px 14px;margin-bottom:12px;box-shadow:var(--shadow);
+}
+.hero-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid var(--line-subtle);gap:8px;flex-wrap:wrap}
+.hero-title{font-family:var(--display);font-size:16px;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:6px}
+
+.decision-bullets{display:flex;flex-direction:column;gap:6px}
+.d-bullet{
+  display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.5;
+  padding:8px 10px;border-radius:var(--radius-sm);background:var(--card-subtle);border-left:3px solid var(--accent);
+}
+.d-bullet.sev-positive{border-left-color:var(--pos);background:var(--posbg)}
+.d-bullet.sev-warning{border-left-color:var(--wait);background:var(--waitbg)}
+.d-bullet.sev-alert{border-left-color:var(--alert);background:var(--alertbg)}
+.d-bullet-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.d-tag{font-weight:800;font-size:11px;flex-shrink:0;white-space:nowrap;color:var(--accent)}
+.d-bullet.sev-positive .d-tag{color:var(--pos)}
+.d-bullet.sev-warning .d-tag{color:var(--wait)}
+.d-bullet.sev-alert .d-tag{color:var(--alert)}
+.d-headline{font-weight:700;color:var(--ink)}
+.d-detail{font-size:11.5px;color:var(--sub)}
+.d-trigger{font-size:11px;color:var(--ink);background:var(--card);border:1px dashed var(--line);border-radius:var(--radius-sm);padding:4px 7px;margin-top:2px}
+
+/* 2. 跨市场风向标 */
+.idx-tab-card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);box-shadow:var(--shadow);
+  overflow:hidden;margin-bottom:10px;
+}
+.idx-tabs{
+  display:flex;background:var(--card-subtle);border-bottom:1px solid var(--line);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.idx-tabs::-webkit-scrollbar{display:none}
+.idx-tab{
+  flex:1;min-width:64px;min-height:42px;padding:7px 4px;font-size:12px;font-weight:700;color:var(--sub);border:none;background:none;
+  cursor:pointer;border-bottom:2px solid transparent;text-align:center;white-space:nowrap;transition:all .1s ease;
+}
+.idx-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--card);box-shadow:inset 0 -1px 0 var(--accent)}
+
+.idx-pane{padding:8px 10px;display:none}
+.idx-pane.active{display:block}
+.idx-pane-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap}
+.idx-pane-name{font-size:11.5px;font-weight:800;color:var(--ink)}
+
+.idx-chips-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(135px, 1fr));gap:6px}
+.t-chip{
+  background:transparent;border:0;border-bottom:1px solid var(--line-subtle);border-radius:0;
+  padding:6px 4px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.t-chip-left{display:flex;flex-direction:column}
+.t-chip-name{font-weight:700;font-size:11px;color:var(--ink)}
+.t-chip-price{font-size:12px;font-weight:800;color:var(--ink);font-family:var(--mono)}
+.t-chip-right{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.t-chip-time{font-size:9.5px;color:var(--sub);font-family:var(--mono)}
+
+.fx-strip{display:flex;flex-wrap:wrap;gap:6px;padding:7px 10px;border-top:1px solid var(--line-subtle);background:var(--card-subtle);font-size:11px;align-items:center}
+
+/* 3. 持仓全景矩阵 */
+.cockpit-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.cockpit-tabs{display:flex;background:var(--card-subtle);border-bottom:1px solid var(--line);overflow-x:auto}
+.cockpit-tab{
+  flex:1;min-width:110px;min-height:42px;padding:7px 8px;font-size:11.5px;font-weight:700;color:var(--sub);border:none;background:none;
+  cursor:pointer;border-bottom:2px solid transparent;text-align:center;white-space:nowrap;
+}
+.cockpit-tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--card)}
+.cockpit-content{padding:10px 12px}
+
+.action-table-wrap{overflow-x:auto}
+.action-table{width:100%;border-collapse:collapse;font-size:12px}
+.action-table th{
+  text-align:left;font-size:11px;color:var(--sub);font-weight:700;padding:6px 8px;
+  border-bottom:1px solid var(--line);white-space:nowrap;background:var(--card-subtle);
+}
+.action-table td{padding:8px;border-bottom:1px solid var(--line-subtle);vertical-align:top}
+.action-table tr:last-child td{border-bottom:0}
+.tbl-name{font-weight:700;color:var(--ink)}
+.tbl-sub{font-size:10.5px;color:var(--sub);margin-top:2px}
+.tbl-trigger{font-size:11.5px;color:var(--ink);line-height:1.45;min-width:220px}
+
+.stock-card-row{
+  background:var(--card);border:0;border-bottom:1px solid var(--line-subtle);border-radius:0;
+  padding:8px 2px;display:flex;flex-direction:column;gap:3px;
+}
+.stock-card-row:last-child{border-bottom:0}
+.stock-line-1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stock-line-2{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--sub);flex-wrap:wrap;gap:4px}
+.stock-hint{font-size:11px;color:var(--sub);background:var(--card-subtle);padding:4px 6px;border-radius:3px;margin-top:2px}
+
+/* ETF 穿透模块 */
+.etf-block{
+  background:var(--card-subtle);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:9px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px;
+}
+.etf-block:last-child{margin-bottom:0}
+.etf-top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px}
+.etf-title{font-size:12px;font-weight:800;color:var(--ink)}
+.etf-driving{font-size:11.5px;color:var(--ink);line-height:1.4}
+.etf-chips{display:flex;flex-wrap:wrap;gap:4px}
+.holding-chip{
+  display:inline-flex;align-items:center;gap:3px;background:var(--card);
+  border:1px solid var(--line);border-radius:var(--radius-sm);padding:2px 5px;font-size:10.5px;color:var(--ink);
+}
+
+/* 4. 精选事件与要闻归因 */
+.major-news-list{display:flex;flex-direction:column;gap:8px}
+.news-item{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius-sm);
+  padding:11px 13px;display:flex;flex-direction:column;gap:5px;box-shadow:var(--shadow);
+}
+.news-item.impact-high{border-left:3px solid var(--up)}
+.news-item.impact-med{border-left:2px solid var(--accent)}
+
+.news-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:3px 8px}
+.news-title{flex:1 1 240px;min-width:0;font-size:12.5px;font-weight:800;color:var(--ink);overflow-wrap:anywhere}
+.news-meta{flex:0 1 auto;min-width:0;max-width:100%;font-size:10.5px;color:var(--sub);white-space:normal;overflow-wrap:anywhere}
+.news-meta a{white-space:nowrap}
+.news-body{font-size:12px;line-height:1.5;color:var(--ink)}
+.news-impact{
+  display:flex;align-items:flex-start;gap:6px;font-size:11.5px;background:transparent;
+  padding:5px 0 0;border-top:1px solid var(--line-subtle);color:var(--ink);
+}
+.news-impact-label{flex:none;white-space:nowrap}
+.news-impact-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.live-news-toggle{display:flex;align-items:center;min-height:42px;cursor:pointer;touch-action:manipulation}
+.live-news-toggle:focus-visible,.idx-tab:focus-visible,.cockpit-tab:focus-visible,.btn-copy:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px;
+}
+
+@media (max-width:720px){
+  .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .action-table thead{display:none}
+  .action-table,.action-table tbody,.action-table tr,.action-table td{display:block;width:100%}
+  .action-table tr{padding:8px 0;border-bottom:1px solid var(--line-subtle)}
+  .action-table td{padding:2px 0;border-bottom:0}
+  .tbl-trigger{min-width:0}
+  .news-top{flex-direction:column;align-items:stretch}
+  .news-title,.news-meta{flex:none;width:100%}
+}
+
+/* 暗色模式适配 */
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#111923;--card:#18232e;--card-subtle:#1d2935;--ink:#e9edf0;--sub:#9aa6af;
+    --line:#34424e;--line-subtle:#293642;
+    --up:#f0786e;--upbg:#352423;--upborder:#6c3934;
+    --down:#75bd91;--downbg:#20352a;--downborder:#385a43;
+    --neu:#a1abb3;--neubg:#202b36;--neuborder:#394651;
+    --wait:#d7b66d;--waitbg:#332f22;--waitborder:#625538;
+    --alert:#fb923c;--alertbg:#3a2417;--alertborder:#7c3a18;
+    --pos:#5eead4;--posbg:#163332;--posborder:#2b6460;
+    --accent:#9bbbd0;--accentbg:#233542;--accentborder:#496477;
+    --purple:#c4a1bb;--purplebg:#302733;--purpleborder:#594553;
+    --live:#75bd91;--livebg:#20352a;
+  }
+  body{background:var(--bg);color:var(--ink)}
+}
+
+@media (min-width:960px){
+  body{padding-left:28px;padding-right:28px}
+  .overview-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(350px,.85fr);align-items:start;gap:0 20px}
+  .overview-grid .hero-matrix{grid-column:1;grid-row:1 / span 2}
+  .overview-grid .sec-head{grid-column:2;margin-top:0}
+  .overview-grid .idx-tab-card{grid-column:2;margin-bottom:0}
+  .major-news-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+  body{background:#fff;color:#000;padding:0}
+  .skip-link,.back-link,.btn-copy{display:none!important}
+  .kpi-card,.hero-matrix,.idx-tab-card,.cockpit-card,.news-item{box-shadow:none;break-inside:avoid}
+  .idx-pane{display:block!important;border-top:1px solid var(--line-subtle)}
+  .cockpit-content{display:block!important}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#app">跳至正文内容</a>
+<main class="wrap" id="app">
+  <!-- 动态渲染区 -->
+</main>
+
+<script type="application/json" id="report-data">
+{
+  "period": "12-08 20:51:44 实时持仓监测 · A股已过常规收盘时间",
+  "generatedAt": "2026-12-08 20:51:46 CST",
+  "node": "20:51",
+  "observedAt": "2026-12-08T20:51:44+08:00",
+  "analysisMode": "live",
+  "scheduledNode": null,
+  "market_states": {
+    "A": {
+      "phase": "CLOSED",
+      "expectedPhase": "CLOSED",
+      "label": "已过常规收盘时间",
+      "asof": "2026-12-08T20:51:39+08:00",
+      "quoteFresh": true,
+      "calendarVerified": true,
+      "calendarStatus": "verified",
+      "basis": "exchange_holiday_calendar_and_quote_timestamps"
+    },
+    "HK": {
+      "phase": "CLOSED",
+      "expectedPhase": "CLOSED",
+      "label": "已过常规收盘时间",
+      "asof": "2026-12-08T18:31:11+08:00",
+      "quoteFresh": false,
+      "calendarVerified": true,
+      "calendarStatus": "verified",
+      "basis": "exchange_holiday_calendar_and_quote_timestamps"
+    },
+    "KR": {
+      "phase": "CLOSED",
+      "expectedPhase": "CLOSED",
+      "label": "已过常规收盘时间",
+      "asof": "2026-12-08T14:30:40+08:00",
+      "quoteFresh": false,
+      "calendarVerified": true,
+      "calendarStatus": "verified",
+      "basis": "exchange_holiday_calendar_and_quote_timestamps"
+    },
+    "JP": {
+      "phase": "CLOSED",
+      "expectedPhase": "CLOSED",
+      "label": "已过常规收盘时间",
+      "asof": null,
+      "quoteFresh": false,
+      "calendarVerified": true,
+      "calendarStatus": "verified",
+      "basis": "exchange_holiday_calendar_and_quote_timestamps"
+    },
+    "US": {
+      "phase": "PRE_MARKET",
+      "expectedPhase": "PRE_MARKET",
+      "label": "盘前时段",
+      "asof": "2026-12-08T20:51:00+08:00",
+      "quoteFresh": true,
+      "calendarVerified": true,
+      "calendarStatus": "verified",
+      "basis": "exchange_holiday_calendar_and_quote_timestamps"
+    },
+    "FUTURES": {
+      "phase": "UNKNOWN",
+      "label": "各合约按报价时间核验",
+      "asof": "2026-12-08T20:51:42+08:00",
+      "calendarVerified": false
+    }
+  },
+  "newsWindow": {
+    "start": "2026-12-07T20:51:44+08:00",
+    "end": "2026-12-08T20:51:44+08:00",
+    "mode": "rolling"
+  },
+  "win": "2026-12-07T20:51:44+08:00 -> 2026-12-08T20:51:44+08:00",
+  "privacyMode": "public",
+  "dryRun": false,
+  "counts": {
+    "total": 9,
+    "up": 9,
+    "down": 0,
+    "neutral": 0,
+    "watch": 9,
+    "covered": 9,
+    "gaps": 0
+  },
+  "portfolio_kpis": {
+    "weighted_chg_pct": null,
+    "weighted_chg_str": "--",
+    "known_contribution_pct": null,
+    "known_contribution_str": "--",
+    "observed_equal_chg_pct": 2.27,
+    "observed_equal_chg_str": "+2.27%",
+    "covered_weight_pct": null,
+    "missing_quote_weight_pct": null,
+    "weight_mode": "public_equal_only",
+    "weight_coverage_status": "redacted",
+    "missing_weight_count": 9,
+    "invalid_weight_count": 0,
+    "headline_metric_label": "等权观察均幅",
+    "headline_metric_value": "+2.27%",
+    "headline_metric_sub": "公开版仅展示已报价标的等权均幅",
+    "up": 9,
+    "down": 0,
+    "neutral": 0,
+    "covered": 9,
+    "gaps": 0,
+    "top_winner": {
+      "code": "601615",
+      "name": "明阳智能",
+      "chg_str": "+4.95%"
+    },
+    "top_loser": null,
+    "alert_count": 3,
+    "fx_summary": "离岸人民币 6.6749 (+0.11%)"
+  },
+  "risk_alerts": [
+    {
+      "risk_id": "risk:002241.SZ:negative_alpha",
+      "rule": "negative_alpha",
+      "type": "negative_alpha",
+      "code": "002241",
+      "canonical_code": "002241.SZ",
+      "name": "歌尔股份",
+      "severity": "warning",
+      "triggered": true,
+      "message": "歌尔股份(002241) 跑输 消费电子ETF -2.07%",
+      "actual": -2.07
+    },
+    {
+      "risk_id": "risk:002460.SZ:negative_alpha",
+      "rule": "negative_alpha",
+      "type": "negative_alpha",
+      "code": "002460",
+      "canonical_code": "002460.SZ",
+      "name": "赣锋锂业",
+      "severity": "warning",
+      "triggered": true,
+      "message": "赣锋锂业(002460) 跑输 有色金属ETF -1.56%",
+      "actual": -1.56
+    },
+    {
+      "risk_id": "risk:513310.SH:etf_deviation",
+      "rule": "etf_deviation",
+      "type": "etf_deviation",
+      "code": "513310",
+      "canonical_code": "513310.SH",
+      "name": "中韩芯片",
+      "severity": "warning",
+      "triggered": true,
+      "message": "中韩芯片(513310) 场内涨跌与已覆盖 54.3% 重仓代理均幅差异 +1.84%（非NAV/IOPV折溢价，未含未覆盖成分、汇率与时差）",
+      "actual": 1.84
+    },
+    {
+      "risk_id": "risk:513310.SH:sharp_move_up",
+      "rule": "sharp_move_up",
+      "type": "sharp_move",
+      "code": "513310",
+      "canonical_code": "513310.SH",
+      "name": "中韩芯片",
+      "severity": "positive",
+      "triggered": true,
+      "message": "中韩芯片(513310) 异动 +3.89%，单日波动显著",
+      "actual": 3.89
+    },
+    {
+      "risk_id": "risk:560860.SH:sharp_move_up",
+      "rule": "sharp_move_up",
+      "type": "sharp_move",
+      "code": "560860",
+      "canonical_code": "560860.SH",
+      "name": "工业有色",
+      "severity": "positive",
+      "triggered": true,
+      "message": "工业有色(560860) 异动 +3.75%，单日波动显著",
+      "actual": 3.75
+    },
+    {
+      "risk_id": "risk:601615.SH:sharp_move_up",
+      "rule": "sharp_move_up",
+      "type": "sharp_move",
+      "code": "601615",
+      "canonical_code": "601615.SH",
+      "name": "明阳智能",
+      "severity": "positive",
+      "triggered": true,
+      "message": "明阳智能(601615) 异动 +4.95%，单日波动显著",
+      "actual": 4.95
+    }
+  ],
+  "decision_cards": [
+    {
+      "tag": "组合定调",
+      "severity": "positive",
+      "headline": "等权观察均幅 +2.27%（红 9 / 绿 0 / 平 0）· A股已过常规收盘时间",
+      "detail": "上证指数最近报价 3639.59 (+1.08%)，截至 2026-12-08 16:14:27 CST；美股盘前时段；离岸人民币 6.6749 (+0.11%)。",
+      "triggers": [
+        "基于最新有效报价复盘组合归因，结合夜盘期指与外盘动态准备下一交易日条件单。"
+      ],
+      "evidence_ids": [
+        "M01"
+      ]
+    },
+    {
+      "tag": "风险与偏离",
+      "severity": "warning",
+      "headline": "触发 3 项重点警戒：歌尔股份(002241) 跑输 消费电子ETF -2.07%",
+      "detail": "歌尔股份(002241) 跑输 消费电子ETF -2.07%；赣锋锂业(002460) 跑输 有色金属ETF -1.56%；中韩芯片(513310) 场内涨跌与已覆盖 54.3% 重仓代理均幅差异 +1.84%（非NAV/IOPV折溢价，未含未覆盖成分、汇率与时差）",
+      "triggers": [
+        "优先核验跑输板块或高波动标的的支撑位与仓位控制"
+      ],
+      "evidence_ids": [
+        "002241",
+        "002460",
+        "513310"
+      ]
+    },
+    {
+      "tag": "领跑与机会",
+      "severity": "positive",
+      "headline": "明阳智能(601615) +4.95%（Alpha +5.21%），信号：强势波动",
+      "detail": "明阳智能(601615) 异动 +4.95%，单日波动显著",
+      "triggers": [
+        "关注 明阳智能 能否维持强于基准表现，当前 振幅 5.4% · 日内高位(97%) · 成交 3.0亿"
+      ],
+      "evidence_ids": [
+        "601615"
+      ]
+    }
+  ],
+  "holding_actions": [
+    {
+      "code": "513310",
+      "name": "中韩芯片",
+      "kind": "etf",
+      "price": "3.848",
+      "chg": "+3.89%",
+      "chg_pct": 3.89,
+      "asof": "2026-12-08 15:34:58 CST",
+      "asof_hhmm": "15:34",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "Sina Finance",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "已覆盖重仓(54%)均幅 +2.05% / 贡献 +1.11%",
+      "relative_metric": "代理差 +1.84%",
+      "relative_val": 1.84,
+      "intraday_note": "振幅 6.9% · 日内高位(77%) · 成交 398.3亿",
+      "linkage_note": "外盘映射: 美光科技 +2.20%",
+      "signal": "代理分化",
+      "signal_level": "warning",
+      "watch_trigger": "中韩芯片(513310) 场内涨跌与已覆盖 54.3% 重仓代理均幅差异 +1.84%（非NAV/IOPV折溢价，未含未覆盖成分、汇率与时差）",
+      "risk_ids": [
+        "risk:513310.SH:etf_deviation",
+        "risk:513310.SH:sharp_move_up"
+      ],
+      "delta_chg_pct": 0.57,
+      "delta_note": "较上轮 +0.57个百分点"
+    },
+    {
+      "code": "002460",
+      "name": "赣锋锂业",
+      "kind": "stock",
+      "price": "33.53",
+      "chg": "+2.32%",
+      "chg_pct": 2.32,
+      "asof": "2026-12-08 20:51:39 CST",
+      "asof_hhmm": "20:51",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "HiThink Finance CLI",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "有色金属ETF +3.88%",
+      "relative_metric": "Alpha -1.56%",
+      "relative_val": -1.56,
+      "intraday_note": "振幅 4.5% · 日内高位(76%) · 成交 8.1亿",
+      "linkage_note": "外盘映射: 雅宝公司 +0.57% / 赣锋锂业H +1.72%",
+      "signal": "明显跑输",
+      "signal_level": "warning",
+      "watch_trigger": "赣锋锂业(002460) 跑输 有色金属ETF -1.56%",
+      "risk_ids": [
+        "risk:002460.SZ:negative_alpha"
+      ],
+      "delta_chg_pct": 0.06,
+      "delta_note": "较上轮 +0.06个百分点"
+    },
+    {
+      "code": "002241",
+      "name": "歌尔股份",
+      "kind": "stock",
+      "price": "21.73",
+      "chg": "+1.07%",
+      "chg_pct": 1.07,
+      "asof": "2026-12-08 20:51:39 CST",
+      "asof_hhmm": "20:51",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "HiThink Finance CLI",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "消费电子ETF +3.14%",
+      "relative_metric": "Alpha -2.07%",
+      "relative_val": -2.07,
+      "intraday_note": "振幅 3.3% · 日内中位(67%) · 成交 11.3亿",
+      "linkage_note": "外盘映射: 苹果公司 -0.18% / Meta +2.40%",
+      "signal": "明显跑输",
+      "signal_level": "warning",
+      "watch_trigger": "歌尔股份(002241) 跑输 消费电子ETF -2.07%",
+      "risk_ids": [
+        "risk:002241.SZ:negative_alpha"
+      ],
+      "delta_chg_pct": 0.09,
+      "delta_note": "较上轮 +0.09个百分点"
+    },
+    {
+      "code": "601615",
+      "name": "明阳智能",
+      "kind": "stock",
+      "price": "7.21",
+      "chg": "+4.95%",
+      "chg_pct": 4.95,
+      "asof": "2026-12-08 20:51:39 CST",
+      "asof_hhmm": "20:51",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "HiThink Finance CLI",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "绿电ETF -0.26%",
+      "relative_metric": "Alpha +5.21%",
+      "relative_val": 5.21,
+      "intraday_note": "振幅 5.4% · 日内高位(97%) · 成交 3.0亿",
+      "linkage_note": "外盘映射: 清洁能源ETF 0.00%",
+      "signal": "强势波动",
+      "signal_level": "positive",
+      "watch_trigger": "明阳智能(601615) 异动 +4.95%，单日波动显著",
+      "risk_ids": [
+        "risk:601615.SH:sharp_move_up"
+      ],
+      "delta_chg_pct": 0.73,
+      "delta_note": "较上轮 +0.73个百分点"
+    },
+    {
+      "code": "560860",
+      "name": "工业有色",
+      "kind": "etf",
+      "price": "1.190",
+      "chg": "+3.75%",
+      "chg_pct": 3.75,
+      "asof": "2026-12-08 15:34:58 CST",
+      "asof_hhmm": "15:34",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "Sina Finance",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "已覆盖重仓(38%)均幅 +2.81% / 贡献 +1.07%",
+      "relative_metric": "代理差 +0.94%",
+      "relative_val": 0.94,
+      "intraday_note": "振幅 4.5% · 日内高位(96%) · 成交 1.6亿",
+      "linkage_note": "外盘映射: 自由港麦克莫兰 +1.14%",
+      "signal": "强势波动",
+      "signal_level": "positive",
+      "watch_trigger": "工业有色(560860) 异动 +3.75%，单日波动显著",
+      "risk_ids": [
+        "risk:560860.SH:sharp_move_up"
+      ],
+      "delta_chg_pct": 0.7,
+      "delta_note": "较上轮 +0.70个百分点"
+    },
+    {
+      "code": "513050",
+      "name": "中概互联",
+      "kind": "etf",
+      "price": "0.874",
+      "chg": "+1.86%",
+      "chg_pct": 1.86,
+      "asof": "2026-12-08 15:34:58 CST",
+      "asof_hhmm": "15:34",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "Sina Finance",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "已覆盖重仓(72%)均幅 +1.99% / 贡献 +1.42%",
+      "relative_metric": "代理差 -0.13%",
+      "relative_val": -0.13,
+      "intraday_note": "振幅 2.2% · 日内高位(84%) · 成交 21.1亿",
+      "linkage_note": "外盘映射: 金龙中国互联网ETF +0.70% / 拼多多 -0.02%",
+      "signal": "重仓跟踪",
+      "signal_level": "neutral",
+      "watch_trigger": "当前仅覆盖 72% 重仓成分（未覆盖 28%），按已覆盖贡献与跨市场时差跟踪（无 NAV/IOPV）（传导参考：夜盘美股拼多多(PDD)与KWEB盘前走势直接驱动次日港股科网龙头与境内中概互联ET…）",
+      "risk_ids": [],
+      "delta_chg_pct": 0.34,
+      "delta_note": "较上轮 +0.34个百分点"
+    },
+    {
+      "code": "159915",
+      "name": "创业板",
+      "kind": "etf",
+      "price": "2.350",
+      "chg": "+1.29%",
+      "chg_pct": 1.29,
+      "asof": "2026-12-08 15:35:00 CST",
+      "asof_hhmm": "15:35",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "Sina Finance",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "已覆盖重仓(35%)均幅 -0.85% / 贡献 -0.30%",
+      "relative_metric": "代理差 +2.14%",
+      "relative_val": 2.14,
+      "intraday_note": "振幅 4.0% · 日内中位(71%) · 成交 100.5亿",
+      "linkage_note": "外盘映射: 特斯拉 -1.56%",
+      "signal": "重仓跟踪",
+      "signal_level": "neutral",
+      "watch_trigger": "当前仅覆盖 35% 重仓成分（未覆盖 65%），按已覆盖贡献与跨市场时差跟踪（无 NAV/IOPV）（传导参考：特斯拉夜盘走势与全球新能源情绪直接影响宁德时代，结合A50期指决定创业板开盘动量）",
+      "risk_ids": [],
+      "delta_chg_pct": 0.38,
+      "delta_note": "较上轮 +0.38个百分点"
+    },
+    {
+      "code": "513390",
+      "name": "纳指基金",
+      "kind": "etf",
+      "price": "2.340",
+      "chg": "+0.95%",
+      "chg_pct": 0.95,
+      "asof": "2026-12-08 15:34:58 CST",
+      "asof_hhmm": "15:34",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "Sina Finance",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "已覆盖重仓(25%)均幅 +0.66% / 贡献 +0.17%",
+      "relative_metric": "代理差 +0.29%",
+      "relative_val": 0.29,
+      "intraday_note": "振幅 1.5% · 日内高位(91%) · 成交 1.0亿",
+      "linkage_note": "外盘映射: 英伟达 +1.56% / 苹果公司 -0.18%",
+      "signal": "重仓跟踪",
+      "signal_level": "neutral",
+      "watch_trigger": "当前仅覆盖 25% 重仓成分（未覆盖 75%），按已覆盖贡献与跨市场时差跟踪（无 NAV/IOPV）（传导参考：美股常规收盘结合日内纳指期货(NQ)波动进行净值估算，21:00盘前科技巨头异动预告…）",
+      "risk_ids": [],
+      "delta_chg_pct": 0.3,
+      "delta_note": "较上轮 +0.30个百分点"
+    },
+    {
+      "code": "600958",
+      "name": "东方证券",
+      "kind": "stock",
+      "price": "7.87",
+      "chg": "+0.38%",
+      "chg_pct": 0.38,
+      "asof": "2026-12-08 20:51:39 CST",
+      "asof_hhmm": "20:51",
+      "session": "REGULAR",
+      "return_basis": "",
+      "src": "HiThink Finance CLI",
+      "weight_pct": null,
+      "weight_status": "redacted",
+      "contribution_pct": null,
+      "benchmark_label": "证券ETF +0.83%",
+      "relative_metric": "Alpha -0.45%",
+      "relative_val": -0.45,
+      "intraday_note": "振幅 1.4% · 日内中位(73%) · 成交 3.4亿",
+      "linkage_note": "外盘映射: 东方证券H +1.81%",
+      "signal": "随行就市",
+      "signal_level": "neutral",
+      "watch_trigger": "紧跟 证券ETF 节奏，关注板块能否形成持续突破（传导参考：富时A50及离岸人民币升值驱动大金融估值修复，成交额放量提振经纪与自营弹性）",
+      "risk_ids": [],
+      "delta_chg_pct": 0.12,
+      "delta_note": "较上轮 +0.12个百分点"
+    }
+  ],
+  "event_analysis": [
+    {
+      "id": "N01",
+      "time": "2026-12-08 20:44:13",
+      "hhmm": "20:44",
+      "title": "电投绿能：子公司拟投资34.53亿元建设80万千瓦洮南风电项目",
+      "content": "【电投绿能：子公司拟投资34.53亿元建设80万千瓦洮南风电项目】电投绿能公告，董事会审议通过全资子公司白城吉电瀚海发电有限公司投资建设吉林白城保供煤电配套80万千瓦洮南风电项目，项目动态总投资34.53亿元，项目资本金不低于总投资的20%，其余建设资金通过长期贷款方式解决。该事项尚需提交股东会批准。董事会还审议通过两项2027年度煤炭关联交易，预计总交易金额分别不超过1.5亿元和3.5亿元；并同意增加2026年度统建数字化系统建设服务关联交易预计额度3500万元，年度预计总交易金额不超过7000万元。",
+      "codes": "明阳智能(601615)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtf3096747.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N02",
+      "time": "2026-12-08 20:44:06",
+      "hhmm": "20:44",
+      "title": "首届中非政党对话会在贵阳举行",
+      "content": "【首届中非政党对话会在贵阳举行】12月8日，由中共中央对外联络部举办的首届中非政党对话会在贵阳举行，主题为“习近平党建思想的中国实践与非洲启示”，来自45个非洲国家的48个政党和政治组织代表出席。博茨瓦纳民主变革联盟总裁、总统博科，刚果劳动党主席、刚果（布）总统萨苏，利比里亚团结党领袖、总统博阿凯，莫桑比克解放阵线党主席、总统查波致贺信。中共中央对外联络部部长刘海星，中共贵州省委副书记、省长李炳军作主旨讲话，中非共和国团结一心运动全国执行书记、国民议会议长萨兰吉，纳米比亚人组党总书记沙宁瓦致辞。省委副书记马汉成，莱索托繁荣革命党全国主席科贝利，利比里亚团结党全国主席塔佩，加纳全国民主大会副主席哈利德，马拉维民主前进党副主席、财政、经济计划和去中心化部部长姆瓦纳姆韦卡，莫桑比克解放阵线党政治委员会委员、前总理阿里出席。（贵州发布）",
+      "codes": "中概互联(513050)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtn2851014.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N03",
+      "time": "2026-12-08 20:42:45",
+      "hhmm": "20:42",
+      "title": "融通基金高管变更，总经理商小虎因个人原因离任",
+      "content": "【融通基金高管变更，总经理商小虎因个人原因离任】12月8日，融通基金发布高级管理人员变更公告称，总经理商小虎因个人原因离任，不再转任公司其他职务，由副总经理杜国彦代为履行公司总经理职务。首席经济学家李少君任副总经理。公开履历显示，商小虎曾任职上海社会科学院、中银国际证券资管板块，2015年1月加入融通基金，担任投资总监。2017年12月，商小虎离开融通基金投身私募行业，2023年4月二度回归融通基金，2024年10月任总经理。",
+      "codes": "东方证券(600958)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtn2850141.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N04",
+      "time": "2026-12-08 20:39:32",
+      "hhmm": "20:39",
+      "title": "美股盘前要闻一览",
+      "content": "【美股盘前要闻一览】\n（一）主要资产行情\n1、美国三大股指期货集体上涨，道指期货涨0.16%，标普500指数期货涨0.43%，纳指期货涨0.73%。\n2、WTI原油涨0.80%，报82.25美元/桶；布伦特原油涨0.68%，报90.50美元/桶。\n3、美债收益率多数上涨。美国2年期国债收益率升1.6个基点至4.812%，10年期国债收益率升0.9个基点至5.007%，30年期国债收益率降0.2个基点至5.362%。\n（二）盘前重要消息\n4、消息人士透露，部分英伟达人工智能芯片销售商正优先承接美国数据中心的订单。\n5、美国银行欧洲股票策略主管塞巴斯蒂安·雷德勒表示，市场正开始意识到，人工智能资本支出周期的峰值可能比此前预期的更近。他建议投资者转向此前遭受重挫的防御性股票。\n6、伯恩斯坦下调美光、三星电子、SK海力士评级 预计内存市场到2028年回归常态\n（三）市场热点板块\n7、【美股光通信股盘前普涨】Lumentum涨3.73%，康宁涨2.44%，Coherent涨4.75%，应用光电涨4.40%，Ciena涨2.25%，博通涨1.53%，迈威尔科技涨3.80%。\n8、【美股太空概念股盘前普涨】SpaceX涨1.85%，Rocket Lab涨2.72%，Planet Labs涨3.30%，AST SpaceMobile涨2.59%，Intuitive Machines涨1.62%。\n9、【美股算力云相关股票盘前普涨】甲骨文涨1.75%，CoreWeave涨4.99%，Nebius涨4.87%，IREN涨3.39%，Applied Digital涨4.15%。\n（四）盘前异动个股\n10、强生股价盘前跌3.8%，此前该公司发布了2027年业绩展望。\n11、 Meta美股盘前涨超2%，Stifel首次覆盖Meta，给予买入评级，目标价765美元。\n12、特斯拉盘前跌1.5%，仍受与SpaceX合并取消的负面影响。",
+      "codes": "中韩芯片(513310)、纳指基金(513390)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.com.cn/7x24/",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N05",
+      "time": "2026-12-08 20:38:06",
+      "hhmm": "20:38",
+      "title": "联赢激光：公司将继续加大非锂电业务投入，提升非锂电业务占比",
+      "content": "【联赢激光：公司将继续加大非锂电业务投入，提升非锂电业务占比】有投资者在互动平台向联赢激光（688518.SH）提问，公司近期接受机构调研时表示，预计2027年锂电业务订单保持平稳状态，是否意味着锂电业务明年很难有增量？那么公司如何通过第二、第三增长曲线实现新的业务增量，弥补锂电业务减少的订单？12月8日，公司回答表示，公司产品广泛应用于动力及储能电池、消费电子等领域，公司将继续加大非锂电业务投入，提升非锂电业务占比。",
+      "codes": "歌尔股份(002241)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6711087.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N06",
+      "time": "2026-12-08 20:33:14",
+      "hhmm": "20:33",
+      "title": "优邦科技：确定创业板IPO发行价为28.08元/股",
+      "content": "【优邦科技：确定创业板IPO发行价为28.08元/股】优邦科技公告称，公司首次公开发行股票并在创业板上市，经协商确定发行价格为28.08元/股，对应2025年扣非前后孰低归母净利润摊薄后市盈率为30.00倍，低于所属行业及同行业可比公司平均静态市盈率。本次发行采用战略配售、网下发行与网上发行相结合的方式，最终战略配售数量为266.6666万股，占发行总量的10.00%。网上、网下申购日均为2026年12月10日，申购时无需缴付申购资金。",
+      "codes": "创业板(159915)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6707073.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N07",
+      "time": "2026-12-08 20:28:56",
+      "hhmm": "20:28",
+      "title": "Argus Research将英伟达的目标价从220美元下调至175美元",
+      "content": "Argus Research将英伟达的目标价从220美元下调至175美元。",
+      "codes": "纳指基金(513390)",
+      "is_direct_holding": true,
+      "signal_level": "high",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtk6064212.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    },
+    {
+      "id": "N08",
+      "time": "2026-12-08 20:51:29",
+      "hhmm": "20:51",
+      "title": "微软总裁史密斯表示，未来的人工智能算力应该放在国家实验室，而不是微软、AWS 或...",
+      "content": "微软总裁史密斯表示，未来的人工智能算力应该放在国家实验室，而不是微软、AWS 或 Anthropic 这样的公司。",
+      "codes": "组合层面 / 宏观舆情",
+      "is_direct_holding": false,
+      "signal_level": "medium",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6722008.d.html",
+      "verify": "已核原文",
+      "is_new": true
+    }
+  ],
+  "fx": [
+    {
+      "code": "USDCNH",
+      "name": "离岸人民币",
+      "market": "FX",
+      "price": "6.6749",
+      "price_val": 6.6749,
+      "chg": "+0.11%",
+      "chg_pct": 0.11,
+      "asof": "2026-12-08 20:51:35 CST",
+      "session": "REGULAR",
+      "src": "Sina FX"
+    }
+  ],
+  "foreign_linkage_quotes": [
+    {
+      "holding_code": "002241",
+      "holding_name": "歌尔股份",
+      "code": "AAPL",
+      "symbol": "AAPL",
+      "name": "苹果公司",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "348.82",
+      "chg": "-0.18%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "002241",
+      "holding_name": "歌尔股份",
+      "code": "META",
+      "symbol": "META",
+      "name": "Meta",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "666.23",
+      "chg": "+2.40%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "002241",
+      "holding_name": "歌尔股份",
+      "code": "02018.HK",
+      "symbol": "2018.HK",
+      "name": "瑞声科技",
+      "market": "Hong Kong",
+      "session": "REGULAR",
+      "price": "34.64",
+      "chg": "+1.82%",
+      "asof": "2026-12-08 16:08:14 CST",
+      "src": "Sina HK"
+    },
+    {
+      "holding_code": "600958",
+      "holding_name": "东方证券",
+      "code": "03958.HK",
+      "symbol": "3958.HK",
+      "name": "东方证券H",
+      "market": "Hong Kong",
+      "session": "REGULAR",
+      "price": "4.78",
+      "chg": "+1.81%",
+      "asof": "2026-12-08 16:08:17 CST",
+      "src": "Sina HK"
+    },
+    {
+      "holding_code": "002460",
+      "holding_name": "赣锋锂业",
+      "code": "ALB",
+      "symbol": "ALB",
+      "name": "雅宝公司",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "84.90",
+      "chg": "+0.57%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "002460",
+      "holding_name": "赣锋锂业",
+      "code": "01772.HK",
+      "symbol": "1772.HK",
+      "name": "赣锋锂业H",
+      "market": "Hong Kong",
+      "session": "REGULAR",
+      "price": "19.52",
+      "chg": "+1.72%",
+      "asof": "2026-12-08 16:08:14 CST",
+      "src": "Sina HK"
+    },
+    {
+      "holding_code": "601615",
+      "holding_name": "明阳智能",
+      "code": "ICLN",
+      "symbol": "ICLN",
+      "name": "清洁能源ETF",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "14.81",
+      "chg": "0.00%",
+      "asof": "2026-12-08 20:37:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "513310",
+      "holding_name": "中韩芯片",
+      "code": "MU",
+      "symbol": "MU",
+      "name": "美光科技",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "693.07",
+      "chg": "+2.20%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "560860",
+      "holding_name": "工业有色",
+      "code": "FCX",
+      "symbol": "FCX",
+      "name": "自由港麦克莫兰",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "53.12",
+      "chg": "+1.14%",
+      "asof": "2026-12-08 20:47:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "159915",
+      "holding_name": "创业板",
+      "code": "TSLA",
+      "symbol": "TSLA",
+      "name": "特斯拉",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "362.36",
+      "chg": "-1.56%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "513390",
+      "holding_name": "纳指基金",
+      "code": "NVDA",
+      "symbol": "NVDA",
+      "name": "英伟达",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "132.91",
+      "chg": "+1.56%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "513390",
+      "holding_name": "纳指基金",
+      "code": "AAPL",
+      "symbol": "AAPL",
+      "name": "苹果公司",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "348.82",
+      "chg": "-0.18%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "513050",
+      "holding_name": "中概互联",
+      "code": "KWEB",
+      "symbol": "KWEB",
+      "name": "金龙中国互联网ETF",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "21.67",
+      "chg": "+0.70%",
+      "asof": "2026-12-08 20:48:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "513050",
+      "holding_name": "中概互联",
+      "code": "PDD",
+      "symbol": "PDD",
+      "name": "拼多多",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "86.66",
+      "chg": "-0.02%",
+      "asof": "2026-12-08 20:47:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "holding_code": "513050",
+      "holding_name": "中概互联",
+      "code": "BABA",
+      "symbol": "BABA",
+      "name": "阿里巴巴ADR",
+      "market": "US",
+      "session": "PRE_MARKET",
+      "price": "87.29",
+      "chg": "+0.97%",
+      "asof": "2026-12-08 20:51:00 CST",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    }
+  ],
+  "groups": [
+    "消费电子/苹果链/XR设备",
+    "非银金融/证券/财富管理",
+    "有色金属/能源金属/锂资源",
+    "电力设备/风电设备/海上风电",
+    "中韩芯片",
+    "工业有色",
+    "创业板",
+    "纳指基金",
+    "中概互联"
+  ],
+  "quotes": [
+    {
+      "code": "002241",
+      "symbol": "002241.SZ",
+      "thscode": "002241.SZ",
+      "market": "A-Share",
+      "price": "21.73",
+      "price_val": 21.73,
+      "chg": "+1.07%",
+      "asof": "2026-12-08 20:51:39 CST",
+      "received_at": "2026-12-08T20:51:42.501981+08:00",
+      "session": "REGULAR",
+      "src": "HiThink Finance CLI",
+      "details": {
+        "open": 21.52,
+        "high": 21.96,
+        "low": 21.26,
+        "prev_price": 21.5,
+        "volume_shares": 52240724,
+        "turnover_cny": 1130354260.0
+      },
+      "name": "歌尔股份",
+      "sector": "消费电子/苹果链/XR设备",
+      "transmission_logic": "美股苹果/Meta盘前及财报走势直接影响次日早盘消费电子情绪与集合竞价溢价",
+      "foreign_linkage": [
+        {
+          "symbol": "AAPL",
+          "market": "US",
+          "name": "苹果公司",
+          "role": "核心终端大客户"
+        },
+        {
+          "symbol": "META",
+          "market": "US",
+          "name": "Meta",
+          "role": "Quest VR/AR头显代工客户"
+        },
+        {
+          "symbol": "2018.HK",
+          "market": "HK",
+          "name": "瑞声科技",
+          "role": "声学器件同业"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 3.26,
+        "range_pos_pct": 67.1,
+        "turnover_yi": 11.3
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "002241",
+          "holding_name": "歌尔股份",
+          "code": "AAPL",
+          "symbol": "AAPL",
+          "name": "苹果公司",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "348.82",
+          "chg": "-0.18%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        },
+        {
+          "holding_code": "002241",
+          "holding_name": "歌尔股份",
+          "code": "META",
+          "symbol": "META",
+          "name": "Meta",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "666.23",
+          "chg": "+2.40%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        },
+        {
+          "holding_code": "002241",
+          "holding_name": "歌尔股份",
+          "code": "02018.HK",
+          "symbol": "2018.HK",
+          "name": "瑞声科技",
+          "market": "Hong Kong",
+          "session": "REGULAR",
+          "price": "34.64",
+          "chg": "+1.82%",
+          "asof": "2026-12-08 16:08:14 CST",
+          "src": "Sina HK"
+        }
+      ]
+    },
+    {
+      "code": "600958",
+      "symbol": "600958.SH",
+      "thscode": "600958.SH",
+      "market": "A-Share",
+      "price": "7.87",
+      "price_val": 7.87,
+      "chg": "+0.38%",
+      "asof": "2026-12-08 20:51:39 CST",
+      "received_at": "2026-12-08T20:51:42.502305+08:00",
+      "session": "REGULAR",
+      "src": "HiThink Finance CLI",
+      "details": {
+        "open": 7.82,
+        "high": 7.9,
+        "low": 7.79,
+        "prev_price": 7.84,
+        "volume_shares": 42654571,
+        "turnover_cny": 334924860.0
+      },
+      "name": "东方证券",
+      "sector": "非银金融/证券/财富管理",
+      "transmission_logic": "富时A50及离岸人民币升值驱动大金融估值修复，成交额放量提振经纪与自营弹性",
+      "foreign_linkage": [
+        {
+          "symbol": "3958.HK",
+          "market": "HK",
+          "name": "东方证券H",
+          "role": "H股折溢价"
+        },
+        {
+          "symbol": "CN",
+          "market": "SGX",
+          "name": "富时中国A50期指",
+          "role": "大盘Beta联动"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 1.4,
+        "range_pos_pct": 72.7,
+        "turnover_yi": 3.35
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "600958",
+          "holding_name": "东方证券",
+          "code": "03958.HK",
+          "symbol": "3958.HK",
+          "name": "东方证券H",
+          "market": "Hong Kong",
+          "session": "REGULAR",
+          "price": "4.78",
+          "chg": "+1.81%",
+          "asof": "2026-12-08 16:08:17 CST",
+          "src": "Sina HK"
+        }
+      ]
+    },
+    {
+      "code": "002460",
+      "symbol": "002460.SZ",
+      "thscode": "002460.SZ",
+      "market": "A-Share",
+      "price": "33.53",
+      "price_val": 33.53,
+      "chg": "+2.32%",
+      "asof": "2026-12-08 20:51:39 CST",
+      "received_at": "2026-12-08T20:51:42.502424+08:00",
+      "session": "REGULAR",
+      "src": "HiThink Finance CLI",
+      "details": {
+        "open": 32.78,
+        "high": 33.88,
+        "low": 32.42,
+        "prev_price": 32.77,
+        "volume_shares": 24109809,
+        "turnover_cny": 805207100.0
+      },
+      "name": "赣锋锂业",
+      "sector": "有色金属/能源金属/锂资源",
+      "transmission_logic": "海外美股ALB收盘及碳酸锂现货/期货夜盘波动直接决定次日锂矿股开盘估值",
+      "foreign_linkage": [
+        {
+          "symbol": "ALB",
+          "market": "US",
+          "name": "雅宝公司",
+          "role": "美股全球锂巨头"
+        },
+        {
+          "symbol": "1772.HK",
+          "market": "HK",
+          "name": "赣锋锂业H",
+          "role": "H股标的"
+        },
+        {
+          "symbol": "LC",
+          "market": "GFEX",
+          "name": "碳酸锂期货",
+          "role": "商品定价基准"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 4.46,
+        "range_pos_pct": 76.0,
+        "turnover_yi": 8.05
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "002460",
+          "holding_name": "赣锋锂业",
+          "code": "ALB",
+          "symbol": "ALB",
+          "name": "雅宝公司",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "84.90",
+          "chg": "+0.57%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        },
+        {
+          "holding_code": "002460",
+          "holding_name": "赣锋锂业",
+          "code": "01772.HK",
+          "symbol": "1772.HK",
+          "name": "赣锋锂业H",
+          "market": "Hong Kong",
+          "session": "REGULAR",
+          "price": "19.52",
+          "chg": "+1.72%",
+          "asof": "2026-12-08 16:08:14 CST",
+          "src": "Sina HK"
+        }
+      ]
+    },
+    {
+      "code": "601615",
+      "symbol": "601615.SH",
+      "thscode": "601615.SH",
+      "market": "A-Share",
+      "price": "7.21",
+      "price_val": 7.21,
+      "chg": "+4.95%",
+      "asof": "2026-12-08 20:51:39 CST",
+      "received_at": "2026-12-08T20:51:42.502517+08:00",
+      "session": "REGULAR",
+      "src": "HiThink Finance CLI",
+      "details": {
+        "open": 6.89,
+        "high": 7.22,
+        "low": 6.85,
+        "prev_price": 6.87,
+        "volume_shares": 42767788,
+        "turnover_cny": 303661650.0
+      },
+      "name": "明阳智能",
+      "sector": "电力设备/风电设备/海上风电",
+      "transmission_logic": "海外欧洲海风招标与国际整机巨头订单共振，国内深远海审批驱动内需景气",
+      "foreign_linkage": [
+        {
+          "symbol": "MYSE.L",
+          "market": "LSE",
+          "name": "明阳智能GDR",
+          "role": "伦敦存托凭证"
+        },
+        {
+          "symbol": "VWS.CO",
+          "market": "EU",
+          "name": "维斯塔斯",
+          "role": "全球风电整机巨头"
+        },
+        {
+          "symbol": "ICLN",
+          "market": "US",
+          "name": "清洁能源ETF",
+          "role": "全球绿电风向标"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 5.39,
+        "range_pos_pct": 97.3,
+        "turnover_yi": 3.04
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "601615",
+          "holding_name": "明阳智能",
+          "code": "ICLN",
+          "symbol": "ICLN",
+          "name": "清洁能源ETF",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "14.81",
+          "chg": "0.00%",
+          "asof": "2026-12-08 20:37:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        }
+      ]
+    },
+    {
+      "code": "513310",
+      "name": "中韩芯片",
+      "market": "A-Share ETF",
+      "price": "3.848",
+      "price_val": 3.848,
+      "chg": "+3.89%",
+      "asof": "2026-12-08 15:34:58 CST",
+      "session": "REGULAR",
+      "src": "Sina Finance",
+      "details": {
+        "open": 3.704,
+        "high": 3.907,
+        "low": 3.653,
+        "prev_close": 3.704,
+        "volume_shares": 10507283550,
+        "turnover_cny": 39827162513.0
+      },
+      "symbol": "513310.SH",
+      "sector": "科技/半导体/芯片/存储器",
+      "transmission_logic": "韩国股市首尔早盘 (08:00开盘) SK海力士与三星电子涨跌对09:30中韩芯片开盘有直接高精度定价指导；夜盘21:00跟踪美股存储与AI芯片盘前",
+      "foreign_linkage": [
+        {
+          "symbol": "000660.KS",
+          "us_ticker": "HXSCF",
+          "market": "KR",
+          "name": "SK海力士",
+          "weight": "16.8%",
+          "role": "HBM核心霸主"
+        },
+        {
+          "symbol": "005930.KS",
+          "us_ticker": "SSNLF",
+          "market": "KR",
+          "name": "三星电子",
+          "weight": "15.4%",
+          "role": "全球存储与代工巨头"
+        },
+        {
+          "symbol": "SOX",
+          "market": "US",
+          "name": "费城半导体指数",
+          "role": "全球芯片风向标"
+        },
+        {
+          "symbol": "MU",
+          "market": "US",
+          "name": "美光科技",
+          "role": "美股存储同行"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 6.86,
+        "range_pos_pct": 76.8,
+        "turnover_yi": 398.27
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "513310",
+          "holding_name": "中韩芯片",
+          "code": "MU",
+          "symbol": "MU",
+          "name": "美光科技",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "693.07",
+          "chg": "+2.20%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        }
+      ]
+    },
+    {
+      "code": "560860",
+      "name": "工业有色",
+      "market": "A-Share ETF",
+      "price": "1.190",
+      "price_val": 1.19,
+      "chg": "+3.75%",
+      "asof": "2026-12-08 15:34:58 CST",
+      "session": "REGULAR",
+      "src": "Sina Finance",
+      "details": {
+        "open": 1.141,
+        "high": 1.192,
+        "low": 1.141,
+        "prev_close": 1.147,
+        "volume_shares": 134947400,
+        "turnover_cny": 158771046.0
+      },
+      "symbol": "560860.SH",
+      "sector": "周期/有色金属/工业金属/黄金",
+      "transmission_logic": "夜盘伦敦金属交易所期货及纽铜结算价直接传导次日境内大宗商品及紫金矿业开盘",
+      "foreign_linkage": [
+        {
+          "symbol": "LME Copper",
+          "market": "LME",
+          "name": "伦敦铜",
+          "role": "大宗商品定价之王"
+        },
+        {
+          "symbol": "COMEX Gold",
+          "market": "COMEX",
+          "name": "纽约黄金",
+          "role": "避险与抗通胀资产"
+        },
+        {
+          "symbol": "FCX",
+          "market": "US",
+          "name": "自由港麦克莫兰",
+          "role": "美股铜矿龙头"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 4.45,
+        "range_pos_pct": 96.1,
+        "turnover_yi": 1.59
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "560860",
+          "holding_name": "工业有色",
+          "code": "FCX",
+          "symbol": "FCX",
+          "name": "自由港麦克莫兰",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "53.12",
+          "chg": "+1.14%",
+          "asof": "2026-12-08 20:47:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        }
+      ]
+    },
+    {
+      "code": "159915",
+      "name": "创业板",
+      "market": "A-Share ETF",
+      "price": "2.350",
+      "price_val": 2.35,
+      "chg": "+1.29%",
+      "asof": "2026-12-08 15:35:00 CST",
+      "session": "REGULAR",
+      "src": "Sina Finance",
+      "details": {
+        "open": 2.31,
+        "high": 2.377,
+        "low": 2.283,
+        "prev_close": 2.32,
+        "volume_shares": 4308260600,
+        "turnover_cny": 10044873192.11
+      },
+      "symbol": "159915.SZ",
+      "sector": "成长/新能源/互联网金融/核心宽基",
+      "transmission_logic": "特斯拉夜盘走势与全球新能源情绪直接影响宁德时代，结合A50期指决定创业板开盘动量",
+      "foreign_linkage": [
+        {
+          "symbol": "TSLA",
+          "market": "US",
+          "name": "特斯拉",
+          "role": "宁德时代产业链映射"
+        },
+        {
+          "symbol": "CN",
+          "market": "SGX",
+          "name": "富时中国A50期指",
+          "role": "成长大盘Beta"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 4.05,
+        "range_pos_pct": 71.3,
+        "turnover_yi": 100.45
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "159915",
+          "holding_name": "创业板",
+          "code": "TSLA",
+          "symbol": "TSLA",
+          "name": "特斯拉",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "362.36",
+          "chg": "-1.56%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        }
+      ]
+    },
+    {
+      "code": "513390",
+      "name": "纳指基金",
+      "market": "A-Share ETF",
+      "price": "2.340",
+      "price_val": 2.34,
+      "chg": "+0.95%",
+      "asof": "2026-12-08 15:34:58 CST",
+      "session": "REGULAR",
+      "src": "Sina Finance",
+      "details": {
+        "open": 2.312,
+        "high": 2.343,
+        "low": 2.308,
+        "prev_close": 2.318,
+        "volume_shares": 43688305,
+        "turnover_cny": 101879294.0
+      },
+      "symbol": "513390.SH",
+      "sector": "全球科技/纳斯达克100/海外资产",
+      "transmission_logic": "美股常规收盘结合日内纳指期货(NQ)波动进行净值估算，21:00盘前科技巨头异动预告溢价方向",
+      "foreign_linkage": [
+        {
+          "symbol": "NQ",
+          "market": "CME",
+          "name": "纳指100期货",
+          "role": "日内折溢价修正"
+        },
+        {
+          "symbol": "NVDA",
+          "market": "US",
+          "name": "英伟达",
+          "role": "科技权重领头羊"
+        },
+        {
+          "symbol": "AAPL",
+          "market": "US",
+          "name": "苹果公司",
+          "role": "消费科技龙头"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 1.51,
+        "range_pos_pct": 91.4,
+        "turnover_yi": 1.02
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "513390",
+          "holding_name": "纳指基金",
+          "code": "NVDA",
+          "symbol": "NVDA",
+          "name": "英伟达",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "132.91",
+          "chg": "+1.56%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        },
+        {
+          "holding_code": "513390",
+          "holding_name": "纳指基金",
+          "code": "AAPL",
+          "symbol": "AAPL",
+          "name": "苹果公司",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "348.82",
+          "chg": "-0.18%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        }
+      ]
+    },
+    {
+      "code": "513050",
+      "name": "中概互联",
+      "market": "A-Share ETF",
+      "price": "0.874",
+      "price_val": 0.874,
+      "chg": "+1.86%",
+      "asof": "2026-12-08 15:34:58 CST",
+      "session": "REGULAR",
+      "src": "Sina Finance",
+      "details": {
+        "open": 0.864,
+        "high": 0.877,
+        "low": 0.858,
+        "prev_close": 0.858,
+        "volume_shares": 2433985797,
+        "turnover_cny": 2115420610.0
+      },
+      "symbol": "513050.SH",
+      "sector": "互联网/平台经济/中国离岸资产",
+      "transmission_logic": "夜盘美股拼多多(PDD)与KWEB盘前走势直接驱动次日港股科网龙头与境内中概互联ETF开盘",
+      "foreign_linkage": [
+        {
+          "symbol": "KWEB",
+          "market": "US",
+          "name": "金龙中国互联网ETF",
+          "role": "离岸中概核心指数"
+        },
+        {
+          "symbol": "PDD",
+          "market": "US",
+          "name": "拼多多",
+          "role": "美股中概最大权重"
+        },
+        {
+          "symbol": "BABA",
+          "market": "US",
+          "name": "阿里巴巴ADR",
+          "role": "电商云中概巨头"
+        }
+      ],
+      "intraday_metrics": {
+        "amplitude_pct": 2.21,
+        "range_pos_pct": 84.2,
+        "turnover_yi": 21.15
+      },
+      "foreign_linkage_quotes": [
+        {
+          "holding_code": "513050",
+          "holding_name": "中概互联",
+          "code": "KWEB",
+          "symbol": "KWEB",
+          "name": "金龙中国互联网ETF",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "21.67",
+          "chg": "+0.70%",
+          "asof": "2026-12-08 20:48:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        },
+        {
+          "holding_code": "513050",
+          "holding_name": "中概互联",
+          "code": "PDD",
+          "symbol": "PDD",
+          "name": "拼多多",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "86.66",
+          "chg": "-0.02%",
+          "asof": "2026-12-08 20:47:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        },
+        {
+          "holding_code": "513050",
+          "holding_name": "中概互联",
+          "code": "BABA",
+          "symbol": "BABA",
+          "name": "阿里巴巴ADR",
+          "market": "US",
+          "session": "PRE_MARKET",
+          "price": "87.29",
+          "chg": "+0.97%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "feed_id": "sina_us"
+        }
+      ]
+    }
+  ],
+  "gaps": [],
+  "broad_indices": [
+    {
+      "category": "A股",
+      "code": "000001",
+      "name": "上证指数",
+      "price": "3639.59",
+      "chg": "+1.08%",
+      "chg_pct": 1.08,
+      "high": "3644.41",
+      "low": "3583.17",
+      "asof": "2026-12-08 16:14:27 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "16:14"
+    },
+    {
+      "category": "A股",
+      "code": "399001",
+      "name": "深证成指",
+      "price": "10768.18",
+      "chg": "+1.59%",
+      "chg_pct": 1.59,
+      "high": "10823.07",
+      "low": "10502.20",
+      "asof": "2026-12-08 16:14:30 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "16:14"
+    },
+    {
+      "category": "A股",
+      "code": "399006",
+      "name": "创业板指",
+      "price": "2335.84",
+      "chg": "+1.51%",
+      "chg_pct": 1.51,
+      "high": "2361.26",
+      "low": "2268.19",
+      "asof": "2026-12-08 16:14:45 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "16:14"
+    },
+    {
+      "category": "A股",
+      "code": "000688",
+      "name": "科创50",
+      "price": "1366.16",
+      "chg": "+2.84%",
+      "chg_pct": 2.84,
+      "high": "1385.77",
+      "low": "1299.50",
+      "asof": "2026-12-08 16:14:09 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "16:14"
+    },
+    {
+      "category": "港股",
+      "code": "HSI",
+      "name": "恒生指数",
+      "price": "22552.78",
+      "chg": "+0.90%",
+      "chg_pct": 0.9,
+      "high": "22612.600",
+      "low": "22315.630",
+      "asof": "2026-12-08 18:31:11 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "18:31"
+    },
+    {
+      "category": "港股",
+      "code": "HSTECH",
+      "name": "恒生科技",
+      "price": "3548.75",
+      "chg": "+1.33%",
+      "chg_pct": 1.33,
+      "high": "3568.070",
+      "low": "3468.530",
+      "asof": "2026-12-08 16:08:34 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "16:08"
+    },
+    {
+      "category": "港股",
+      "code": "HSCEI",
+      "name": "国企指数",
+      "price": "7552.32",
+      "chg": "+0.76%",
+      "chg_pct": 0.76,
+      "high": "7577.990",
+      "low": "7475.680",
+      "asof": "2026-12-08 16:08:34 CST",
+      "src": "Tencent Finance",
+      "display_hhmm": "16:08"
+    },
+    {
+      "category": "美股",
+      "code": ".IXIC",
+      "name": "纳斯达克",
+      "price": "23826.04",
+      "chg": "-1.49%",
+      "chg_pct": -1.49,
+      "high": "23971.64",
+      "low": "23720.29",
+      "asof": "2026-12-08 06:15:59 CST",
+      "src": "Tencent Finance",
+      "market": "US",
+      "session": "REGULAR",
+      "return_basis": "regular",
+      "display_hhmm": "06:15"
+    },
+    {
+      "category": "美股",
+      "code": ".NDX",
+      "name": "纳指100",
+      "price": "26454.18",
+      "chg": "-1.64%",
+      "chg_pct": -1.64,
+      "high": "26635.73",
+      "low": "26342.65",
+      "asof": "2026-12-08 06:15:59 CST",
+      "src": "Tencent Finance",
+      "market": "US",
+      "session": "REGULAR",
+      "return_basis": "regular",
+      "display_hhmm": "06:15"
+    },
+    {
+      "category": "美股",
+      "code": "SOX",
+      "name": "费城半导体",
+      "price": "8,991.85",
+      "chg": "-3.96%",
+      "chg_pct": -3.96,
+      "high": "9056.9321",
+      "low": "8835.4819",
+      "asof": "2026-12-08 09:16:58 CST",
+      "src": "Sina US Finance",
+      "market": "US",
+      "session": "REGULAR",
+      "return_basis": "regular",
+      "display_hhmm": "09:16"
+    },
+    {
+      "category": "美股",
+      "code": ".INX",
+      "name": "标普500",
+      "price": "7222.54",
+      "chg": "-1.02%",
+      "chg_pct": -1.02,
+      "high": "7265.63",
+      "low": "7200.67",
+      "asof": "2026-12-08 05:37:39 CST",
+      "src": "Tencent Finance",
+      "market": "US",
+      "session": "REGULAR",
+      "return_basis": "regular",
+      "display_hhmm": "05:37"
+    },
+    {
+      "category": "美股",
+      "code": ".DJI",
+      "name": "道琼斯",
+      "price": "50420.61",
+      "chg": "-0.67%",
+      "chg_pct": -0.67,
+      "high": "50905.92",
+      "low": "50322.21",
+      "asof": "2026-12-08 05:48:23 CST",
+      "src": "Tencent Finance",
+      "market": "US",
+      "session": "REGULAR",
+      "return_basis": "regular",
+      "display_hhmm": "05:48"
+    },
+    {
+      "category": "日韩",
+      "code": "KOSPI",
+      "name": "韩国综合 (KOSPI)",
+      "price": "5,328.41",
+      "chg": "+2.00%",
+      "chg_pct": 2.0,
+      "high": "5113.6400",
+      "low": "5223.9400",
+      "asof": "2026-12-08 14:30:40 CST",
+      "src": "Sina Global",
+      "display_hhmm": "14:30"
+    },
+    {
+      "category": "期货/夜盘",
+      "code": "NQ",
+      "name": "纳指期货",
+      "price": "26697.23",
+      "chg": "+0.78%",
+      "chg_pct": 0.7794343308513317,
+      "high": "26742.500",
+      "low": "26411.750",
+      "asof": "2026-12-08 20:51:42 CST",
+      "src": "Sina Futures",
+      "display_hhmm": "20:51"
+    },
+    {
+      "category": "期货/夜盘",
+      "code": "CHA50CFD",
+      "name": "富时中国A50",
+      "price": "12590.64",
+      "chg": "-0.11%",
+      "chg_pct": -0.11392304641015932,
+      "high": "12614.000",
+      "low": "12587.000",
+      "asof": "2026-12-08 20:51:27 CST",
+      "src": "Sina Futures",
+      "display_hhmm": "20:51"
+    },
+    {
+      "category": "期货/夜盘",
+      "code": "ES",
+      "name": "标普期货",
+      "price": "7264.38",
+      "chg": "+0.46%",
+      "chg_pct": 0.45810890233362705,
+      "high": "7273.250",
+      "low": "7212.250",
+      "asof": "2026-12-08 20:51:41 CST",
+      "src": "Sina Futures",
+      "display_hhmm": "20:51"
+    },
+    {
+      "category": "期货/夜盘",
+      "code": "GC",
+      "name": "COMEX黄金",
+      "price": "3791.19",
+      "chg": "+0.17%",
+      "chg_pct": 0.16883322764742845,
+      "high": "3820.900",
+      "low": "3786.600",
+      "asof": "2026-12-08 20:51:32 CST",
+      "src": "Sina Futures",
+      "display_hhmm": "20:51"
+    },
+    {
+      "category": "期货/夜盘",
+      "code": "CAD",
+      "name": "伦铜 (LME)",
+      "price": "12146.56",
+      "chg": "+0.48%",
+      "chg_pct": 0.4760939697245454,
+      "high": "12304.500",
+      "low": "12091.500",
+      "asof": "2026-12-08 20:51:39 CST",
+      "src": "Sina Futures",
+      "display_hhmm": "20:51"
+    }
+  ],
+  "stock_sectors": [
+    {
+      "stock_code": "002241",
+      "stock_name": "歌尔股份",
+      "stock_price": "21.73",
+      "stock_chg": "+1.07%",
+      "stock_pct": 1.07,
+      "sector_code": "159732",
+      "sector_name": "消费电子ETF",
+      "sector_price": "0.984",
+      "sector_chg": "+3.14%",
+      "sector_pct": 3.14,
+      "industry": "消费电子/苹果链/XR设备",
+      "alpha": "-2.07%",
+      "alpha_val": -2.07,
+      "linkage": "普涨跑输板块 (-2.07%)",
+      "status": "underperform",
+      "stock_asof": "2026-12-08 20:51:39 CST",
+      "sector_asof": "2026-12-08 16:14:54 CST",
+      "src": "HiThink Finance CLI / Tencent Finance"
+    },
+    {
+      "stock_code": "600958",
+      "stock_name": "东方证券",
+      "stock_price": "7.87",
+      "stock_chg": "+0.38%",
+      "stock_pct": 0.38,
+      "sector_code": "512880",
+      "sector_name": "证券ETF",
+      "sector_price": "0.970",
+      "sector_chg": "+0.83%",
+      "sector_pct": 0.83,
+      "industry": "非银金融/证券/财富管理",
+      "alpha": "-0.45%",
+      "alpha_val": -0.45,
+      "linkage": "涨势落后板块 (-0.45%)",
+      "status": "mild_underperform",
+      "stock_asof": "2026-12-08 20:51:39 CST",
+      "sector_asof": "2026-12-08 16:14:55 CST",
+      "src": "HiThink Finance CLI / Tencent Finance"
+    },
+    {
+      "stock_code": "002460",
+      "stock_name": "赣锋锂业",
+      "stock_price": "33.53",
+      "stock_chg": "+2.32%",
+      "stock_pct": 2.32,
+      "sector_code": "512400",
+      "sector_name": "有色金属ETF",
+      "sector_price": "1.339",
+      "sector_chg": "+3.88%",
+      "sector_pct": 3.88,
+      "industry": "有色金属/能源金属/锂资源",
+      "alpha": "-1.56%",
+      "alpha_val": -1.56,
+      "linkage": "普涨跑输板块 (-1.56%)",
+      "status": "underperform",
+      "stock_asof": "2026-12-08 20:51:39 CST",
+      "sector_asof": "2026-12-08 16:14:50 CST",
+      "src": "HiThink Finance CLI / Tencent Finance"
+    },
+    {
+      "stock_code": "601615",
+      "stock_name": "明阳智能",
+      "stock_price": "7.21",
+      "stock_chg": "+4.95%",
+      "stock_pct": 4.95,
+      "sector_code": "561170",
+      "sector_name": "绿电ETF",
+      "sector_price": "1.141",
+      "sector_chg": "-0.26%",
+      "sector_pct": -0.26,
+      "industry": "电力设备/风电设备/海上风电",
+      "alpha": "+5.21%",
+      "alpha_val": 5.21,
+      "linkage": "强势领跑板块 (+5.21%)",
+      "status": "outperform",
+      "stock_asof": "2026-12-08 20:51:39 CST",
+      "sector_asof": "2026-12-08 16:15:00 CST",
+      "src": "HiThink Finance CLI / Tencent Finance"
+    }
+  ],
+  "etf_holdings": [
+    {
+      "etf_code": "513310",
+      "etf_name": "中韩芯片",
+      "etf_price": "3.848",
+      "etf_chg": "+3.89%",
+      "etf_pct": 3.89,
+      "holdings": [
+        {
+          "code": "000660.KS",
+          "us_ticker": "HXSCF",
+          "name": "SK海力士",
+          "weight": "16.8%",
+          "price": "1,270,000",
+          "chg": "+2.92%",
+          "chg_pct": 2.92,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 14:30:12 CST",
+          "src": "Tencent Finance",
+          "market": "KR"
+        },
+        {
+          "code": "005930.KS",
+          "us_ticker": "SSNLF",
+          "name": "三星电子",
+          "weight": "15.4%",
+          "price": "187,000",
+          "chg": "+0.81%",
+          "chg_pct": 0.81,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 14:30:19 CST",
+          "src": "Tencent Finance",
+          "market": "KR"
+        },
+        {
+          "code": "688981",
+          "us_ticker": null,
+          "name": "中芯国际",
+          "weight": "9.2%",
+          "price": "128.90",
+          "chg": "+1.27%",
+          "chg_pct": 1.27,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:51 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "002371",
+          "us_ticker": null,
+          "name": "北方华创",
+          "weight": "7.5%",
+          "price": "538.16",
+          "chg": "+0.78%",
+          "chg_pct": 0.78,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:51 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "688041",
+          "us_ticker": null,
+          "name": "海光信息",
+          "weight": "5.4%",
+          "price": "204.48",
+          "chg": "+5.95%",
+          "chg_pct": 5.95,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:46 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        }
+      ],
+      "driving": "主要受权重股 SK海力士(+2.92%)、三星电子(+0.81%)、中芯国际(+1.27%)、海光信息(+5.95%) 走强拉动；已覆盖重仓(54.3%)归一化均幅 +2.05%，已覆盖贡献 +1.11%，与ETF涨跌差 +1.84%（未覆盖 45.7% 成分且不含汇率/时差，非NAV/IOPV折溢价）",
+      "has_iopv": false,
+      "covered_weight_pct": 54.3,
+      "covered_constituent_avg_chg": 2.05,
+      "covered_constituent_contrib_pct": 1.11,
+      "proxy_return_gap_pct": 1.84,
+      "weighted_constituent_chg": 2.05,
+      "estimated_deviation_pct": 1.84,
+      "constituent_markets": [
+        "A-Share",
+        "KR"
+      ],
+      "constituent_asof_range": [
+        "2026-12-08 14:30:12 CST",
+        "2026-12-08 16:14:51 CST"
+      ],
+      "missing_constituents": []
+    },
+    {
+      "etf_code": "560860",
+      "etf_name": "工业有色",
+      "etf_price": "1.190",
+      "etf_chg": "+3.75%",
+      "etf_pct": 3.75,
+      "holdings": [
+        {
+          "code": "601899",
+          "us_ticker": null,
+          "name": "紫金矿业",
+          "weight": "14.2%",
+          "price": "24.85",
+          "chg": "+2.05%",
+          "chg_pct": 2.05,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:43 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "601600",
+          "us_ticker": null,
+          "name": "中国铝业",
+          "weight": "9.1%",
+          "price": "7.80",
+          "chg": "+2.09%",
+          "chg_pct": 2.09,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:46 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "603993",
+          "us_ticker": null,
+          "name": "洛阳钼业",
+          "weight": "8.5%",
+          "price": "12.61",
+          "chg": "+3.28%",
+          "chg_pct": 3.28,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:52 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "600547",
+          "us_ticker": null,
+          "name": "山东黄金",
+          "weight": "6.2%",
+          "price": "25.24",
+          "chg": "+4.95%",
+          "chg_pct": 4.95,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:54 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        }
+      ],
+      "driving": "主要受权重股 紫金矿业(+2.05%)、中国铝业(+2.09%)、洛阳钼业(+3.28%)、山东黄金(+4.95%) 走强拉动；已覆盖重仓(38.0%)归一化均幅 +2.81%，已覆盖贡献 +1.07%，与ETF涨跌差 +0.94%（未覆盖 62.0% 成分且不含汇率/时差，非NAV/IOPV折溢价）",
+      "has_iopv": false,
+      "covered_weight_pct": 38.0,
+      "covered_constituent_avg_chg": 2.81,
+      "covered_constituent_contrib_pct": 1.07,
+      "proxy_return_gap_pct": 0.94,
+      "weighted_constituent_chg": 2.81,
+      "estimated_deviation_pct": 0.94,
+      "constituent_markets": [
+        "A-Share"
+      ],
+      "constituent_asof_range": [
+        "2026-12-08 16:14:43 CST",
+        "2026-12-08 16:14:54 CST"
+      ],
+      "missing_constituents": []
+    },
+    {
+      "etf_code": "159915",
+      "etf_name": "创业板",
+      "etf_price": "2.350",
+      "etf_chg": "+1.29%",
+      "etf_pct": 1.29,
+      "holdings": [
+        {
+          "code": "300750",
+          "us_ticker": null,
+          "name": "宁德时代",
+          "weight": "18.5%",
+          "price": "201.25",
+          "chg": "-2.21%",
+          "chg_pct": -2.21,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:45 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "300059",
+          "us_ticker": null,
+          "name": "东方财富",
+          "weight": "7.3%",
+          "price": "18.33",
+          "chg": "+0.49%",
+          "chg_pct": 0.49,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:57 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "300124",
+          "us_ticker": null,
+          "name": "汇川技术",
+          "weight": "4.9%",
+          "price": "54.57",
+          "chg": "+1.24%",
+          "chg_pct": 1.24,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:15 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        },
+        {
+          "code": "300274",
+          "us_ticker": null,
+          "name": "阳光电源",
+          "weight": "4.5%",
+          "price": "67.10",
+          "chg": "+0.33%",
+          "chg_pct": 0.33,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:14:45 CST",
+          "src": "Tencent Finance",
+          "market": "A-Share"
+        }
+      ],
+      "driving": "核心重仓多空互现：拉动项 汇川技术(+1.24%) vs 拖累项 宁德时代(-2.21%)；已覆盖重仓(35.2%)归一化均幅 -0.85%，已覆盖贡献 -0.30%，与ETF涨跌差 +2.14%（未覆盖 64.8% 成分且不含汇率/时差，非NAV/IOPV折溢价）",
+      "has_iopv": false,
+      "covered_weight_pct": 35.2,
+      "covered_constituent_avg_chg": -0.85,
+      "covered_constituent_contrib_pct": -0.3,
+      "proxy_return_gap_pct": 2.14,
+      "weighted_constituent_chg": -0.85,
+      "estimated_deviation_pct": 2.14,
+      "constituent_markets": [
+        "A-Share"
+      ],
+      "constituent_asof_range": [
+        "2026-12-08 16:14:15 CST",
+        "2026-12-08 16:14:57 CST"
+      ],
+      "missing_constituents": []
+    },
+    {
+      "etf_code": "513390",
+      "etf_name": "纳指基金",
+      "etf_price": "2.340",
+      "etf_chg": "+0.95%",
+      "etf_pct": 0.95,
+      "holdings": [
+        {
+          "code": "NVDA",
+          "us_ticker": null,
+          "name": "英伟达",
+          "weight": "8.9%",
+          "price": "132.91",
+          "chg": "+1.56%",
+          "chg_pct": 1.56,
+          "session": "PRE_MARKET",
+          "pre_time": "Dec 08 07:51AM EST",
+          "close_price": "130.87",
+          "close_chg": "-5.72%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "market": "US"
+        },
+        {
+          "code": "AAPL",
+          "us_ticker": null,
+          "name": "苹果",
+          "weight": "8.7%",
+          "price": "348.82",
+          "chg": "-0.18%",
+          "chg_pct": -0.18,
+          "session": "PRE_MARKET",
+          "pre_time": "Dec 08 07:51AM EST",
+          "close_price": "349.46",
+          "close_chg": "+1.04%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "market": "US"
+        },
+        {
+          "code": "MSFT",
+          "us_ticker": null,
+          "name": "微软",
+          "weight": "7.8%",
+          "price": "461.20",
+          "chg": "+0.57%",
+          "chg_pct": 0.57,
+          "session": "PRE_MARKET",
+          "pre_time": "Dec 08 07:51AM EST",
+          "close_price": "458.57",
+          "close_chg": "+1.90%",
+          "asof": "2026-12-08 20:51:00 CST",
+          "src": "Sina US Realtime",
+          "market": "US"
+        }
+      ],
+      "driving": "主要受权重股 英伟达(盘前+1.56%) 走强拉动；已覆盖重仓(25.4%)归一化均幅 +0.66%，已覆盖贡献 +0.17%，与ETF涨跌差 +0.29%（未覆盖 74.6% 成分且不含汇率/时差，非NAV/IOPV折溢价）",
+      "has_iopv": false,
+      "covered_weight_pct": 25.4,
+      "covered_constituent_avg_chg": 0.66,
+      "covered_constituent_contrib_pct": 0.17,
+      "proxy_return_gap_pct": 0.29,
+      "weighted_constituent_chg": 0.66,
+      "estimated_deviation_pct": 0.29,
+      "constituent_markets": [
+        "US"
+      ],
+      "constituent_asof_range": [
+        "2026-12-08 20:51:00 CST",
+        "2026-12-08 20:51:00 CST"
+      ],
+      "missing_constituents": []
+    },
+    {
+      "etf_code": "513050",
+      "etf_name": "中概互联",
+      "etf_price": "0.874",
+      "etf_chg": "+1.86%",
+      "etf_pct": 1.86,
+      "holdings": [
+        {
+          "code": "00700",
+          "us_ticker": null,
+          "name": "腾讯控股",
+          "weight": "28.4%",
+          "price": "349.40",
+          "chg": "+3.01%",
+          "chg_pct": 3.01,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:08:17 CST",
+          "src": "Tencent Finance",
+          "market": "Hong Kong"
+        },
+        {
+          "code": "09988",
+          "us_ticker": null,
+          "name": "阿里巴巴",
+          "weight": "21.6%",
+          "price": "85.80",
+          "chg": "+1.48%",
+          "chg_pct": 1.48,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:08:16 CST",
+          "src": "Tencent Finance",
+          "market": "Hong Kong"
+        },
+        {
+          "code": "PDD",
+          "us_ticker": null,
+          "name": "拼多多",
+          "weight": "12.1%",
+          "price": "86.66",
+          "chg": "-0.02%",
+          "chg_pct": -0.02,
+          "session": "PRE_MARKET",
+          "pre_time": "Dec 08 07:47AM EST",
+          "close_price": "86.68",
+          "close_chg": "+3.26%",
+          "asof": "2026-12-08 20:47:00 CST",
+          "src": "Sina US Realtime",
+          "market": "US"
+        },
+        {
+          "code": "03690",
+          "us_ticker": null,
+          "name": "美团",
+          "weight": "9.5%",
+          "price": "67.80",
+          "chg": "+2.65%",
+          "chg_pct": 2.65,
+          "session": "REGULAR",
+          "pre_time": null,
+          "close_price": null,
+          "close_chg": null,
+          "asof": "2026-12-08 16:08:17 CST",
+          "src": "Tencent Finance",
+          "market": "Hong Kong"
+        }
+      ],
+      "driving": "主要受权重股 腾讯控股(+3.01%)、阿里巴巴(+1.48%)、美团(+2.65%) 走强拉动；已覆盖重仓(71.6%)归一化均幅 +1.99%，已覆盖贡献 +1.42%，与ETF涨跌差 -0.13%（未覆盖 28.4% 成分且不含汇率/时差，非NAV/IOPV折溢价）",
+      "has_iopv": false,
+      "covered_weight_pct": 71.6,
+      "covered_constituent_avg_chg": 1.99,
+      "covered_constituent_contrib_pct": 1.42,
+      "proxy_return_gap_pct": -0.13,
+      "weighted_constituent_chg": 1.99,
+      "estimated_deviation_pct": -0.13,
+      "constituent_markets": [
+        "Hong Kong",
+        "US"
+      ],
+      "constituent_asof_range": [
+        "2026-12-08 16:08:16 CST",
+        "2026-12-08 20:47:00 CST"
+      ],
+      "missing_constituents": []
+    }
+  ],
+  "us_pre_market": [
+    {
+      "symbol": "NVDA",
+      "code": "NVDA",
+      "name": "英伟达",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "132.91",
+      "price_val": 132.91,
+      "chg": "+1.56%",
+      "chg_pct": 1.56,
+      "close_price": "130.87",
+      "close_chg": "-5.72%",
+      "pre_price": "132.91",
+      "pre_chg": "+1.56%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:42.817349+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "AAPL",
+      "code": "AAPL",
+      "name": "苹果",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "348.82",
+      "price_val": 348.82,
+      "chg": "-0.18%",
+      "chg_pct": -0.18,
+      "close_price": "349.46",
+      "close_chg": "+1.04%",
+      "pre_price": "348.82",
+      "pre_chg": "-0.18%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:42.880580+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "MSFT",
+      "code": "MSFT",
+      "name": "微软",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "461.20",
+      "price_val": 461.2,
+      "chg": "+0.57%",
+      "chg_pct": 0.57,
+      "close_price": "458.57",
+      "close_chg": "+1.90%",
+      "pre_price": "461.20",
+      "pre_chg": "+0.57%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:42.932703+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "PDD",
+      "code": "PDD",
+      "name": "拼多多",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "86.66",
+      "price_val": 86.66,
+      "chg": "-0.02%",
+      "chg_pct": -0.02,
+      "close_price": "86.68",
+      "close_chg": "+3.26%",
+      "pre_price": "86.66",
+      "pre_chg": "-0.02%",
+      "pre_time": "Dec 08 07:47AM EST",
+      "asof": "2026-12-08 20:47:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:42.976506+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "KWEB",
+      "code": "KWEB",
+      "name": "中概网络股ETF",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "21.67",
+      "price_val": 21.67,
+      "chg": "+0.70%",
+      "chg_pct": 0.7,
+      "close_price": "21.51",
+      "close_chg": "+2.19%",
+      "pre_price": "21.67",
+      "pre_chg": "+0.70%",
+      "pre_time": "Dec 08 07:48AM EST",
+      "asof": "2026-12-08 20:48:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.050751+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "META",
+      "code": "META",
+      "name": "Meta Platforms",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "666.23",
+      "price_val": 666.2264,
+      "chg": "+2.40%",
+      "chg_pct": 2.4,
+      "close_price": "650.60",
+      "close_chg": "+3.98%",
+      "pre_price": "666.23",
+      "pre_chg": "+2.40%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.098360+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "ALB",
+      "code": "ALB",
+      "name": "雅保化工",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "84.90",
+      "price_val": 84.9,
+      "chg": "+0.57%",
+      "chg_pct": 0.57,
+      "close_price": "84.42",
+      "close_chg": "-0.40%",
+      "pre_price": "84.90",
+      "pre_chg": "+0.57%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.137433+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "ICLN",
+      "code": "ICLN",
+      "name": "iShares S&P Global Clean Energy",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "14.81",
+      "price_val": 14.81,
+      "chg": "0.00%",
+      "chg_pct": 0.0,
+      "close_price": "14.81",
+      "close_chg": "-2.37%",
+      "pre_price": "14.81",
+      "pre_chg": "0.00%",
+      "pre_time": "Dec 08 07:37AM EST",
+      "asof": "2026-12-08 20:37:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.166536+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "MU",
+      "code": "MU",
+      "name": "美光",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "693.07",
+      "price_val": 693.07,
+      "chg": "+2.20%",
+      "chg_pct": 2.2,
+      "close_price": "678.12",
+      "close_chg": "-6.73%",
+      "pre_price": "693.07",
+      "pre_chg": "+2.20%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.194627+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "FCX",
+      "code": "FCX",
+      "name": "麦克莫兰铜金",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "53.12",
+      "price_val": 53.121,
+      "chg": "+1.14%",
+      "chg_pct": 1.14,
+      "close_price": "52.54",
+      "close_chg": "-2.81%",
+      "pre_price": "53.12",
+      "pre_chg": "+1.14%",
+      "pre_time": "Dec 08 07:47AM EST",
+      "asof": "2026-12-08 20:47:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.216755+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "TSLA",
+      "code": "TSLA",
+      "name": "特斯拉",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "362.36",
+      "price_val": 362.36,
+      "chg": "-1.56%",
+      "chg_pct": -1.56,
+      "close_price": "368.12",
+      "close_chg": "-10.36%",
+      "pre_price": "362.36",
+      "pre_chg": "-1.56%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.235603+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    },
+    {
+      "symbol": "BABA",
+      "code": "BABA",
+      "name": "阿里巴巴",
+      "session": "PRE_MARKET",
+      "return_basis": "pre_market",
+      "price": "87.29",
+      "price_val": 87.29,
+      "chg": "+0.97%",
+      "chg_pct": 0.97,
+      "close_price": "86.44",
+      "close_chg": "+1.24%",
+      "pre_price": "87.29",
+      "pre_chg": "+0.97%",
+      "pre_time": "Dec 08 07:51AM EST",
+      "asof": "2026-12-08 20:51:00 CST",
+      "market": "US",
+      "received_at": "2026-12-08T20:51:43.245391+08:00",
+      "src": "Sina US Realtime",
+      "feed_id": "sina_us"
+    }
+  ],
+  "news": [
+    {
+      "id": "N01",
+      "time": "2026-12-08 20:44:13",
+      "title": "电投绿能：子公司拟投资34.53亿元建设80万千瓦洮南风电项目",
+      "content": "【电投绿能：子公司拟投资34.53亿元建设80万千瓦洮南风电项目】电投绿能公告，董事会审议通过全资子公司白城吉电瀚海发电有限公司投资建设吉林白城保供煤电配套80万千瓦洮南风电项目，项目动态总投资34.53亿元，项目资本金不低于总投资的20%，其余建设资金通过长期贷款方式解决。该事项尚需提交股东会批准。董事会还审议通过两项2027年度煤炭关联交易，预计总交易金额分别不超过1.5亿元和3.5亿元；并同意增加2026年度统建数字化系统建设服务关联交易预计额度3500万元，年度预计总交易金额不超过7000万元。",
+      "codes": "明阳智能(601615)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtf3096747.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N02",
+      "time": "2026-12-08 20:44:06",
+      "title": "首届中非政党对话会在贵阳举行",
+      "content": "【首届中非政党对话会在贵阳举行】12月8日，由中共中央对外联络部举办的首届中非政党对话会在贵阳举行，主题为“习近平党建思想的中国实践与非洲启示”，来自45个非洲国家的48个政党和政治组织代表出席。博茨瓦纳民主变革联盟总裁、总统博科，刚果劳动党主席、刚果（布）总统萨苏，利比里亚团结党领袖、总统博阿凯，莫桑比克解放阵线党主席、总统查波致贺信。中共中央对外联络部部长刘海星，中共贵州省委副书记、省长李炳军作主旨讲话，中非共和国团结一心运动全国执行书记、国民议会议长萨兰吉，纳米比亚人组党总书记沙宁瓦致辞。省委副书记马汉成，莱索托繁荣革命党全国主席科贝利，利比里亚团结党全国主席塔佩，加纳全国民主大会副主席哈利德，马拉维民主前进党副主席、财政、经济计划和去中心化部部长姆瓦纳姆韦卡，莫桑比克解放阵线党政治委员会委员、前总理阿里出席。（贵州发布）",
+      "codes": "中概互联(513050)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtn2851014.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N03",
+      "time": "2026-12-08 20:42:45",
+      "title": "融通基金高管变更，总经理商小虎因个人原因离任",
+      "content": "【融通基金高管变更，总经理商小虎因个人原因离任】12月8日，融通基金发布高级管理人员变更公告称，总经理商小虎因个人原因离任，不再转任公司其他职务，由副总经理杜国彦代为履行公司总经理职务。首席经济学家李少君任副总经理。公开履历显示，商小虎曾任职上海社会科学院、中银国际证券资管板块，2015年1月加入融通基金，担任投资总监。2017年12月，商小虎离开融通基金投身私募行业，2023年4月二度回归融通基金，2024年10月任总经理。",
+      "codes": "东方证券(600958)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtn2850141.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N04",
+      "time": "2026-12-08 20:39:32",
+      "title": "美股盘前要闻一览",
+      "content": "【美股盘前要闻一览】\n（一）主要资产行情\n1、美国三大股指期货集体上涨，道指期货涨0.16%，标普500指数期货涨0.43%，纳指期货涨0.73%。\n2、WTI原油涨0.80%，报82.25美元/桶；布伦特原油涨0.68%，报90.50美元/桶。\n3、美债收益率多数上涨。美国2年期国债收益率升1.6个基点至4.812%，10年期国债收益率升0.9个基点至5.007%，30年期国债收益率降0.2个基点至5.362%。\n（二）盘前重要消息\n4、消息人士透露，部分英伟达人工智能芯片销售商正优先承接美国数据中心的订单。\n5、美国银行欧洲股票策略主管塞巴斯蒂安·雷德勒表示，市场正开始意识到，人工智能资本支出周期的峰值可能比此前预期的更近。他建议投资者转向此前遭受重挫的防御性股票。\n6、伯恩斯坦下调美光、三星电子、SK海力士评级 预计内存市场到2028年回归常态\n（三）市场热点板块\n7、【美股光通信股盘前普涨】Lumentum涨3.73%，康宁涨2.44%，Coherent涨4.75%，应用光电涨4.40%，Ciena涨2.25%，博通涨1.53%，迈威尔科技涨3.80%。\n8、【美股太空概念股盘前普涨】SpaceX涨1.85%，Rocket Lab涨2.72%，Planet Labs涨3.30%，AST SpaceMobile涨2.59%，Intuitive Machines涨1.62%。\n9、【美股算力云相关股票盘前普涨】甲骨文涨1.75%，CoreWeave涨4.99%，Nebius涨4.87%，IREN涨3.39%，Applied Digital涨4.15%。\n（四）盘前异动个股\n10、强生股价盘前跌3.8%，此前该公司发布了2027年业绩展望。\n11、 Meta美股盘前涨超2%，Stifel首次覆盖Meta，给予买入评级，目标价765美元。\n12、特斯拉盘前跌1.5%，仍受与SpaceX合并取消的负面影响。",
+      "codes": "中韩芯片(513310)、纳指基金(513390)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.com.cn/7x24/",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N05",
+      "time": "2026-12-08 20:38:06",
+      "title": "联赢激光：公司将继续加大非锂电业务投入，提升非锂电业务占比",
+      "content": "【联赢激光：公司将继续加大非锂电业务投入，提升非锂电业务占比】有投资者在互动平台向联赢激光（688518.SH）提问，公司近期接受机构调研时表示，预计2027年锂电业务订单保持平稳状态，是否意味着锂电业务明年很难有增量？那么公司如何通过第二、第三增长曲线实现新的业务增量，弥补锂电业务减少的订单？12月8日，公司回答表示，公司产品广泛应用于动力及储能电池、消费电子等领域，公司将继续加大非锂电业务投入，提升非锂电业务占比。",
+      "codes": "歌尔股份(002241)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6711087.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N06",
+      "time": "2026-12-08 20:33:14",
+      "title": "优邦科技：确定创业板IPO发行价为28.08元/股",
+      "content": "【优邦科技：确定创业板IPO发行价为28.08元/股】优邦科技公告称，公司首次公开发行股票并在创业板上市，经协商确定发行价格为28.08元/股，对应2025年扣非前后孰低归母净利润摊薄后市盈率为30.00倍，低于所属行业及同行业可比公司平均静态市盈率。本次发行采用战略配售、网下发行与网上发行相结合的方式，最终战略配售数量为266.6666万股，占发行总量的10.00%。网上、网下申购日均为2026年12月10日，申购时无需缴付申购资金。",
+      "codes": "创业板(159915)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6707073.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N07",
+      "time": "2026-12-08 20:28:56",
+      "title": "Argus Research将英伟达的目标价从220美元下调至175美元",
+      "content": "Argus Research将英伟达的目标价从220美元下调至175美元。",
+      "codes": "纳指基金(513390)",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtk6064212.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N08",
+      "time": "2026-12-08 20:51:29",
+      "title": "微软总裁史密斯表示，未来的人工智能算力应该放在国家实验室，而不是微软、AWS 或...",
+      "content": "微软总裁史密斯表示，未来的人工智能算力应该放在国家实验室，而不是微软、AWS 或 Anthropic 这样的公司。",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6722008.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N09",
+      "time": "2026-12-08 20:51:14",
+      "title": "传音控股：拟开展2027年度外汇衍生品交易，额度不超过30亿美元",
+      "content": "【传音控股：拟开展2027年度外汇衍生品交易，额度不超过30亿美元】传音控股公告，公司及控股子公司拟根据实际经营需要开展外汇衍生品交易，预计2027年度交易资金额度折合不超过30亿美元，额度范围内资金可滚动使用，资金来源为自有资金，不涉及募集资金。额度有效期为自议案经公司股东会审议通过之日起12个月，开展期限内任一时点的交易金额不超过前述额度。该事项已获董事会审议通过，尚需提交股东会审议。交易以规避和防范汇率风险或利率风险为目的，仍存在市场风险、操作风险等。",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6721757.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N10",
+      "time": "2026-12-08 20:45:36",
+      "title": "微软总裁史密斯：我们应该将某些人工智能用途标记为非常危险，应该禁止使用",
+      "content": "微软总裁史密斯：我们应该将某些人工智能用途标记为非常危险，应该禁止使用。",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtf3097869.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N11",
+      "time": "2026-12-08 20:44:43",
+      "title": "霍华德·马克斯：AI再火，也不意味着投资者能赚到钱",
+      "content": "【霍华德·马克斯：AI再火，也不意味着投资者能赚到钱】“在投资行业里，没有自以为的确定性可言。我认为这一点在今天的AI投资上尤为明显。”临近年末，橡树资本（Oaktree Capital Management）联席创始人及联席董事长、博枫投资解决方案业务（Brookfield's Investment Solutions Group）主席霍华德·马克斯（Howard Marks）在北京接受记者独家专访时如是说道。作为全球最具影响力的价值投资者之一，马克斯以对市场周期、风险和投资心理的深刻洞察闻名。面对席卷全球的AI投资热潮，马克斯提醒，即便AI将深刻改变世界，也不意味着投资者一定能从中获得丰厚回报。哪些公司最终胜出、能赚多少钱，目前都难以判断。（21财经）",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtk6074282.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N12",
+      "time": "2026-12-08 20:40:37",
+      "title": "多家车企探索智驾收费 买断、订阅和计入车价等模式并行",
+      "content": "【多家车企探索智驾收费 买断、订阅和计入车价等模式并行】近期，特斯拉、华为乾崑、蔚来、宝马等车企陆续推出智驾付费方案，小鹏则计划2027年启动订阅，买断、订阅和计入车价等模式并行。特斯拉近日开始向中国大陆车主分批推送辅助驾驶功能，官网仅保留6.4万元“特斯拉辅助驾驶套件”；符合条件车辆购买后预计2至6周开通。华为乾崑ADS Max建议销售价3.6万元，连续包月499元、年卡4999元；蔚来NOP+、NAD分别为380元/月、680元/月。比亚迪部分车型的天神之眼C级基础功能标配，B级激光版选装价格由9900元上调至1.2万元；宝马新世代iX3城区领航辅助免费3年、高速领航辅助免费8年，期满后收费。小鹏图灵AI智驾将于2027年第二季度起面向全球新购车用户提供订阅，价格未公布，服务开启前下订用户权益不变。（中证金牛座）",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmquc6712951.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N13",
+      "time": "2026-12-08 20:37:32",
+      "title": "中东油轮袭击威胁原油转运 伊拉克和科威特出口风险上升",
+      "content": "【中东油轮袭击威胁原油转运 伊拉克和科威特出口风险上升】中东地区新一轮油轮袭击威胁到此前帮助恢复该地区石油出口的船对船转运活动，其中伊拉克和科威特的原油运输面临最大风险。航运业高管和市场分析师表示，霍尔木兹海峡以及阿曼湾附近富查伊拉港周边船只遭袭，可能进一步加剧整个地区的运输延误。",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtn2847020.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N14",
+      "time": "2026-12-08 20:32:27",
+      "title": "GIX宣布与星迈达成战略合作，在加拿大和欧洲扩展人工智能驱动的医院机器人车队平台",
+      "content": "GIX宣布与星迈达成战略合作，在加拿大和欧洲扩展人工智能驱动的医院机器人车队平台。",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtn2843477.d.html",
+      "verify": "已核原文"
+    },
+    {
+      "id": "N15",
+      "time": "2026-12-08 20:30:26",
+      "title": "SWVL赢得首个美国企业客户，与美国最大的人工智能公司之一签订了一份价值140万...",
+      "content": "SWVL赢得首个美国企业客户，与美国最大的人工智能公司之一签订了一份价值140万美元的合同。",
+      "codes": "组合层面 / 宏观舆情",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtk6064851.d.html",
+      "verify": "已核原文"
+    }
+  ],
+  "coverage": [
+    {
+      "code": "002241",
+      "name": "歌尔股份",
+      "net": "up",
+      "strength": "中",
+      "note": "最新/收报 21.73 (+1.07%) ｜ 普涨跑输板块 (-2.07%) (基准: 消费电子ETF +3.14%)"
+    },
+    {
+      "code": "600958",
+      "name": "东方证券",
+      "net": "up",
+      "strength": "中",
+      "note": "最新/收报 7.87 (+0.38%) ｜ 涨势落后板块 (-0.45%) (基准: 证券ETF +0.83%)"
+    },
+    {
+      "code": "002460",
+      "name": "赣锋锂业",
+      "net": "up",
+      "strength": "强",
+      "note": "最新/收报 33.53 (+2.32%) ｜ 普涨跑输板块 (-1.56%) (基准: 有色金属ETF +3.88%)"
+    },
+    {
+      "code": "601615",
+      "name": "明阳智能",
+      "net": "up",
+      "strength": "强",
+      "note": "最新/收报 7.21 (+4.95%) ｜ 强势领跑板块 (+5.21%) (基准: 绿电ETF -0.26%)"
+    },
+    {
+      "code": "513310",
+      "name": "中韩芯片",
+      "net": "up",
+      "strength": "强",
+      "note": "最新/收报 3.848 (+3.89%) ｜ 主要受权重股 SK海力士(+2.92%)、三星电子(+0.81%)、中芯国际(+1.27%)、海光信息(+5.95%) 走强拉动；已覆盖重仓(54.3%)归一化均幅 +2.05%，已覆盖贡献 +1.11%，与ETF涨跌差 +1.84%（未覆盖 45.7% 成分且不含汇率/时差，非NAV/IOPV折溢价）"
+    },
+    {
+      "code": "560860",
+      "name": "工业有色",
+      "net": "up",
+      "strength": "强",
+      "note": "最新/收报 1.190 (+3.75%) ｜ 主要受权重股 紫金矿业(+2.05%)、中国铝业(+2.09%)、洛阳钼业(+3.28%)、山东黄金(+4.95%) 走强拉动；已覆盖重仓(38.0%)归一化均幅 +2.81%，已覆盖贡献 +1.07%，与ETF涨跌差 +0.94%（未覆盖 62.0% 成分且不含汇率/时差，非NAV/IOPV折溢价）"
+    },
+    {
+      "code": "159915",
+      "name": "创业板",
+      "net": "up",
+      "strength": "中",
+      "note": "最新/收报 2.350 (+1.29%) ｜ 核心重仓多空互现：拉动项 汇川技术(+1.24%) vs 拖累项 宁德时代(-2.21%)；已覆盖重仓(35.2%)归一化均幅 -0.85%，已覆盖贡献 -0.30%，与ETF涨跌差 +2.14%（未覆盖 64.8% 成分且不含汇率/时差，非NAV/IOPV折溢价）"
+    },
+    {
+      "code": "513390",
+      "name": "纳指基金",
+      "net": "up",
+      "strength": "中",
+      "note": "最新/收报 2.340 (+0.95%) ｜ 主要受权重股 英伟达(盘前+1.56%) 走强拉动；已覆盖重仓(25.4%)归一化均幅 +0.66%，已覆盖贡献 +0.17%，与ETF涨跌差 +0.29%（未覆盖 74.6% 成分且不含汇率/时差，非NAV/IOPV折溢价）"
+    },
+    {
+      "code": "513050",
+      "name": "中概互联",
+      "net": "up",
+      "strength": "中",
+      "note": "最新/收报 0.874 (+1.86%) ｜ 主要受权重股 腾讯控股(+3.01%)、阿里巴巴(+1.48%)、美团(+2.65%) 走强拉动；已覆盖重仓(71.6%)归一化均幅 +1.99%，已覆盖贡献 +1.42%，与ETF涨跌差 -0.13%（未覆盖 28.4% 成分且不含汇率/时差，非NAV/IOPV折溢价）"
+    }
+  ],
+  "focus": "【实时状态 · 20:51】等权观察均幅 +2.27%，A股已过常规收盘时间；美股盘前时段。上证指数最近报价 3639.59 (+1.08%)，截至 2026-12-08 16:14:27 CST；明阳智能 相对 绿电ETF 超额 Alpha +5.21%。基于最新有效报价复盘组合归因，结合夜盘期指与外盘动态准备下一交易日条件单。",
+  "messages": [
+    {
+      "id": "M01",
+      "origin": "system_summary",
+      "dir": "neutral",
+      "strength": "中",
+      "codes": "市场实时状态 · 跨市场观察",
+      "time": "12-08 20:51:44",
+      "asof": "2026-12-08T20:51:44+08:00",
+      "content": "【当前市场与外盘联动】A股已过常规收盘时间；美股盘前时段。上证指数最近报价 3639.59 (+1.08%)，截至 2026-12-08 16:14:27 CST；纳指最近报价 23826.04 (-1.49%)，截至 2026-12-08 06:15:59 CST；纳指期货最近报价 26697.23 (+0.78%)，截至 2026-12-08 20:51:42 CST；富时A50最近报价 12590.64 (-0.11%)，截至 2026-12-08 20:51:27 CST。基于最新有效报价复盘组合归因，结合夜盘期指与外盘动态准备下一交易日条件单。市场阶段已结合交易所休市日历及报价时间核验。",
+      "nature": "行情资金",
+      "impact": "●等权观察均幅 +2.27%｜后续走势需由新增报价确认",
+      "chain": "已获指数与期指报价 ➔ 核对各市场状态和报价时间 ➔ 条件式跟踪持仓风险",
+      "source": "行情聚合包（各报价附来源与时间）",
+      "url": "",
+      "verify": "真实行情接口"
+    },
+    {
+      "id": "M02",
+      "origin": "system_summary",
+      "dir": "up",
+      "strength": "强",
+      "codes": "持仓个股 · 当前Alpha观察",
+      "time": "12-08 20:51:44",
+      "asof": "2026-12-08T20:51:44+08:00",
+      "content": "【持仓个股与行业基准】歌尔股份(002241): 报 21.73 (+1.07%) ｜ 普涨跑输板块 (-2.07%)；东方证券(600958): 报 7.87 (+0.38%) ｜ 涨势落后板块 (-0.45%)；赣锋锂业(002460): 报 33.53 (+2.32%) ｜ 普涨跑输板块 (-1.56%)；明阳智能(601615): 报 7.21 (+4.95%) ｜ 强势领跑板块 (+5.21%)。明阳智能 相对 绿电ETF 超额 Alpha +5.21%。仅比较已获取快照，不据此推断未提供的资金流向或成交量变化。",
+      "nature": "行情资金",
+      "impact": "▲明阳智能 相对 绿电ETF 超额 Alpha +5.21%｜持仓上涨 4 只 / 下跌 0 只",
+      "chain": "个股与基准有效报价 ➔ 相对涨跌幅比较 ➔ 观察后续偏离与风险",
+      "source": "持仓行情 / 行业基准映射",
+      "url": "",
+      "verify": "真实行情接口"
+    },
+    {
+      "id": "M03",
+      "origin": "system_summary",
+      "dir": "up",
+      "strength": "强",
+      "codes": "持仓ETF · 底层资产观察",
+      "time": "12-08 20:51:44",
+      "asof": "2026-12-08T20:51:44+08:00",
+      "content": "【持仓ETF与关联资产】中韩芯片(513310): 报 3.848 (+3.89%) ｜ 主要受权重股 SK海力士(+2.92%)、三星电子(+0.81%)、中芯国际(+1.27%)、海光信息(+5.95%) 走强拉动；已覆盖重仓(54.3%)归一化均幅 +2.05%，已覆盖贡献 +1.11%，与ETF涨跌差 +1.84%（未覆盖 45.7% 成分且不含汇率/时差，非NAV/IOPV折溢价）；工业有色(560860): 报 1.190 (+3.75%) ｜ 主要受权重股 紫金矿业(+2.05%)、中国铝业(+2.09%)、洛阳钼业(+3.28%)、山东黄金(+4.95%) 走强拉动；已覆盖重仓(38.0%)归一化均幅 +2.81%，已覆盖贡献 +1.07%，与ETF涨跌差 +0.94%（未覆盖 62.0% 成分且不含汇率/时差，非NAV/IOPV折溢价）；创业板(159915): 报 2.350 (+1.29%) ｜ 核心重仓多空互现：拉动项 汇川技术(+1.24%) vs 拖累项 宁德时代(-2.21%)；已覆盖重仓(35.2%)归一化均幅 -0.85%，已覆盖贡献 -0.30%，与ETF涨跌差 +2.14%（未覆盖 64.8% 成分且不含汇率/时差，非NAV/IOPV折溢价）；纳指基金(513390): 报 2.340 (+0.95%) ｜ 主要受权重股 英伟达(盘前+1.56%) 走强拉动；已覆盖重仓(25.4%)归一化均幅 +0.66%，已覆盖贡献 +0.17%，与ETF涨跌差 +0.29%（未覆盖 74.6% 成分且不含汇率/时差，非NAV/IOPV折溢价）；中概互联(513050): 报 0.874 (+1.86%) ｜ 主要受权重股 腾讯控股(+3.01%)、阿里巴巴(+1.48%)、美团(+2.65%) 走强拉动；已覆盖重仓(71.6%)归一化均幅 +1.99%，已覆盖贡献 +1.42%，与ETF涨跌差 -0.13%（未覆盖 28.4% 成分且不含汇率/时差，非NAV/IOPV折溢价）。境内外报价可能来自不同交易阶段，按各自 asof 核验；缺少 NAV/IOPV 时部分重仓代理均幅不代表折溢价。",
+      "nature": "行情资金",
+      "impact": "▲持仓ETF上涨 5 只 / 下跌 0 只｜按当前可用底层报价观察",
+      "chain": "已获底层资产报价 ➔ 核对已覆盖重仓贡献与时差 ➔ 观察ETF联动风险",
+      "source": "ETF及成分行情",
+      "url": "",
+      "verify": "真实行情接口"
+    },
+    {
+      "id": "M04",
+      "origin": "system_news_summary",
+      "dir": "neutral",
+      "strength": "中",
+      "codes": "明阳智能(601615) · 时事要闻",
+      "time": "2026-12-08 20:44:13",
+      "asof": "2026-12-08 20:51:46 CST",
+      "content": "【增量时事财经要闻精选】监测到最新重大资讯驱动：\n• [20:44] 【电投绿能：子公司拟投资34.53亿元建设80万千瓦洮南风电项目】电投绿能公告，董事会审议通过全资子公司白城吉电瀚海发电有限公司投资建设吉林白城保供煤... (新浪财经7x24)；\n• [20:44] 【首届中非政党对话会在贵阳举行】12月8日，由中共中央对外联络部举办的首届中非政党对话会在贵阳举行，主题为“习近平党建思想的中国实践与非洲启示”，来自... (新浪财经7x24)；\n• [20:42] 【融通基金高管变更，总经理商小虎因个人原因离任】12月8日，融通基金发布高级管理人员变更公告称，总经理商小虎因个人原因离任，不再转任公司其他职务，由副... (新浪财经7x24)",
+      "nature": "产业数据",
+      "impact": "●增量快讯已收录，方向尚未研判，请结合下方持仓盘面验证共振或背离",
+      "chain": "宏观/产业突发快讯 ➔ 市场情绪发酵 ➔ 持仓盘面反馈",
+      "source": "新浪财经7x24",
+      "url": "https://finance.sina.cn/7x24/2026-12-08/detail-inkcmqtf3096747.d.html",
+      "verify": "已核原文"
+    }
+  ],
+  "summary": "实际观测 2026-12-08 20:51:44 CST：有效持仓上涨 9 只、下跌 0 只、平稳 0 只。① 当前市场：A股已过常规收盘时间，美股盘前时段；基于最新有效报价复盘组合归因，结合夜盘期指与外盘动态准备下一交易日条件单。② 持仓个股：歌尔股份(002241): 报 21.73 (+1.07%) ｜ 普涨跑输板块 (-2.07%)；东方证券(600958): 报 7.87 (+0.38%) ｜ 涨势落后板块 (-0.45%)；赣锋锂业(002460): 报 33.53 (+2.32%) ｜ 普涨跑输板块 (-1.56%)；明阳智能(601615): 报 7.21 (+4.95%) ｜ 强势领跑板块 (+5.21%)；③ 持仓ETF：中韩芯片(513310): 报 3.848 (+3.89%) ｜ 主要受权重股 SK海力士(+2.92%)、三星电子(+0.81%)、中芯国际(+1.27%)、海光信息(+5.95%) 走强拉动；已覆盖重仓(54.3%)归一化均幅 +2.05%，已覆盖贡献 +1.11%，与ETF涨跌差 +1.84%（未覆盖 45.7% 成分且不含汇率/时差，非NAV/IOPV折溢价）；工业有色(560860): 报 1.190 (+3.75%) ｜ 主要受权重股 紫金矿业(+2.05%)、中国铝业(+2.09%)、洛阳钼业(+3.28%)、山东黄金(+4.95%) 走强拉动；已覆盖重仓(38.0%)归一化均幅 +2.81%，已覆盖贡献 +1.07%，与ETF涨跌差 +0.94%（未覆盖 62.0% 成分且不含汇率/时差，非NAV/IOPV折溢价）；创业板(159915): 报 2.350 (+1.29%) ｜ 核心重仓多空互现：拉动项 汇川技术(+1.24%) vs 拖累项 宁德时代(-2.21%)；已覆盖重仓(35.2%)归一化均幅 -0.85%，已覆盖贡献 -0.30%，与ETF涨跌差 +2.14%（未覆盖 64.8% 成分且不含汇率/时差，非NAV/IOPV折溢价）；纳指基金(513390): 报 2.340 (+0.95%) ｜ 主要受权重股 英伟达(盘前+1.56%) 走强拉动；已覆盖重仓(25.4%)归一化均幅 +0.66%，已覆盖贡献 +0.17%，与ETF涨跌差 +0.29%（未覆盖 74.6% 成分且不含汇率/时差，非NAV/IOPV折溢价）；中概互联(513050): 报 0.874 (+1.86%) ｜ 主要受权重股 腾讯控股(+3.01%)、阿里巴巴(+1.48%)、美团(+2.65%) 走强拉动；已覆盖重仓(71.6%)归一化均幅 +1.99%，已覆盖贡献 +1.42%，与ETF涨跌差 -0.13%（未覆盖 28.4% 成分且不含汇率/时差，非NAV/IOPV折溢价）；④ 实时要闻观察：电投绿能：子公司拟投资34.53亿元建设80万千瓦；首届中非政党对话会在贵阳举行。",
+  "notice": "本快讯由 FlowKit 自动化监控组件实时生成，行情与衍生指标经多源量化核验，仅供投研参考。",
+  "run_diff": {
+    "prev_observed_at": "2026-12-08T13:46:25+08:00",
+    "prev_node": "13:46",
+    "elapsed_minutes": 425,
+    "delta_unit": "pct_points",
+    "portfolio_delta_comparable": true,
+    "portfolio_delta_incomparable_reason": "",
+    "portfolio_chg_delta_pct": 0.36,
+    "holding_deltas": [
+      {
+        "code": "601615",
+        "canonical_code": "601615.SH",
+        "name": "明阳智能",
+        "prev_chg_pct": 4.22,
+        "curr_chg_pct": 4.95,
+        "delta_chg_pct": 0.73,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "560860",
+        "canonical_code": "560860.SH",
+        "name": "工业有色",
+        "prev_chg_pct": 3.05,
+        "curr_chg_pct": 3.75,
+        "delta_chg_pct": 0.7,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "513310",
+        "canonical_code": "513310.SH",
+        "name": "中韩芯片",
+        "prev_chg_pct": 3.32,
+        "curr_chg_pct": 3.89,
+        "delta_chg_pct": 0.57,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "159915",
+        "canonical_code": "159915.SZ",
+        "name": "创业板",
+        "prev_chg_pct": 0.91,
+        "curr_chg_pct": 1.29,
+        "delta_chg_pct": 0.38,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "513050",
+        "canonical_code": "513050.SH",
+        "name": "中概互联",
+        "prev_chg_pct": 1.52,
+        "curr_chg_pct": 1.86,
+        "delta_chg_pct": 0.34,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "513390",
+        "canonical_code": "513390.SH",
+        "name": "纳指基金",
+        "prev_chg_pct": 0.65,
+        "curr_chg_pct": 0.95,
+        "delta_chg_pct": 0.3,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "600958",
+        "canonical_code": "600958.SH",
+        "name": "东方证券",
+        "prev_chg_pct": 0.26,
+        "curr_chg_pct": 0.38,
+        "delta_chg_pct": 0.12,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "002241",
+        "canonical_code": "002241.SZ",
+        "name": "歌尔股份",
+        "prev_chg_pct": 0.98,
+        "curr_chg_pct": 1.07,
+        "delta_chg_pct": 0.09,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      },
+      {
+        "code": "002460",
+        "canonical_code": "002460.SZ",
+        "name": "赣锋锂业",
+        "prev_chg_pct": 2.26,
+        "curr_chg_pct": 2.32,
+        "delta_chg_pct": 0.06,
+        "delta_unit": "pct_points",
+        "transition": "",
+        "comparable": true,
+        "session_reset": false,
+        "prev_session": "REGULAR",
+        "curr_session": "REGULAR",
+        "prev_return_basis": "regular",
+        "curr_return_basis": "regular",
+        "prev_trading_date": "2026-12-08",
+        "curr_trading_date": "2026-12-08"
+      }
+    ],
+    "new_alerts": [
+      "赣锋锂业(002460) 跑输 有色金属ETF -1.56%"
+    ],
+    "resolved_alerts": [],
+    "new_event_ids": [
+      "N01",
+      "N02",
+      "N03",
+      "N04",
+      "N05",
+      "N06",
+      "N07",
+      "N08"
+    ],
+    "new_event_count": 8,
+    "direct_holding_new_events": 7,
+    "summary_text": "较 13:46 观测：组合变动 +0.36个百分点，新增警戒 1 项，新增直连要闻 7 条"
+  }
+}
+</script>
+
+<script>
+(function(){
+  var d;
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>'"]/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','\'':'&#39;','"':'&quot;'}[c];
+    });
+  }
+  try{
+    d = JSON.parse(document.getElementById('report-data').textContent);
+  }catch(e){
+    document.getElementById('app').innerHTML = '<div class="hero-matrix" style="border-top-color:var(--up)"><b>数据解析异常：</b>' + esc(e.message) + '</div>';
+    return;
+  }
+
+  function getChgTag(chgStr){
+    var s = String(chgStr || '');
+    if(s.indexOf('-') === 0) return 'tag-down';
+    if(s.indexOf('+') === 0) return 'tag-up';
+    return 'tag-neu';
+  }
+  function getSignalTag(level){
+    if(level === 'positive') return 'tag-pos';
+    if(level === 'alert') return 'tag-alert';
+    if(level === 'warning') return 'tag-warn';
+    return 'tag-neu';
+  }
+  function isFiniteNum(v){ return typeof v === 'number' && isFinite(v); }
+  function fmtSignedPct(v){ return isFiniteNum(v) ? ((v > 0 ? '+' : '') + v.toFixed(2) + '%') : '--'; }
+  function fmtPct(v){ return isFiniteNum(v) ? (v.toFixed(1) + '%') : '--'; }
+  function isAiUnverified(obj){
+    return !!(obj && (obj.origin === 'llm_interpretation' || obj.facts_verified === false));
+  }
+  function renderEvidenceDetails(eids, facts){
+    var hasEids = Array.isArray(eids) && eids.length;
+    var hasFacts = Array.isArray(facts) && facts.length;
+    if(!hasEids && !hasFacts) return '';
+    var cnt = hasFacts ? facts.length : eids.length;
+    var out = '<details style="margin-top:4px;font-size:10.5px;color:var(--sub)"><summary style="cursor:pointer">依据与绑定事实 (' + esc(cnt) + ')</summary><div style="margin-top:3px;padding-left:8px;border-left:2px solid var(--line)">';
+    if(hasEids) out += '<div><b>证据ID：</b>' + esc(eids.join(', ')) + '</div>';
+    if(hasFacts) facts.forEach(function(f){ out += '<div>• ' + esc(f) + '</div>'; });
+    out += '</div></details>';
+    return out;
+  }
+  function hhmm(ts){
+    if(ts == null) return '';
+    var s = String(ts).trim();
+    if(!s) return '';
+    var bare = s.match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+    if(bare){
+      var bh = parseInt(bare[1], 10), bm = parseInt(bare[2], 10), bs = bare[3] ? parseInt(bare[3], 10) : 0;
+      if(bh <= 23 && bm <= 59 && bs <= 59) return bare[1] + ':' + bare[2];
+      return '';
+    }
+    var tzIso = s.match(/^(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)(Z|[+-]\d{2}:?\d{2})$/i);
+    if(tzIso){
+      var ms = Date.parse(tzIso[1] + 'T' + tzIso[2] + tzIso[3]);
+      if(!isNaN(ms)){
+        var cst = new Date(ms + 8 * 3600 * 1000);
+        var ch = String(cst.getUTCHours()).padStart(2, '0');
+        var cm = String(cst.getUTCMinutes()).padStart(2, '0');
+        return ch + ':' + cm;
+      }
+    }
+    var local = s.match(/^\d{4}[-\/]\d{2}[-\/]\d{2}[ T](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(?:\s*(?:CST|HKT))?$/i);
+    if(local){
+      var lh = parseInt(local[1], 10), lm = parseInt(local[2], 10), ls = local[3] ? parseInt(local[3], 10) : 0;
+      if(lh <= 23 && lm <= 59 && ls <= 59) return local[1] + ':' + local[2];
+    }
+    return '';
+  }
+
+  var node = d.node || '盯盘';
+  var genAt = d.generatedAt || '';
+  var dateShort = genAt.length >= 16 ? genAt.substring(5, 16) : genAt;
+  var copyIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/></svg>';
+  var copiedIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m5 12 4 4L19 6"/></svg>';
+  var copyResetTimer;
+
+  var marketStates = d.market_states || {};
+  function marketLabel(key){ return (marketStates[key] || {}).label || '交易状态待确认'; }
+  function marketClass(key){
+    var phase = (marketStates[key] || {}).phase;
+    if(['MORNING','AFTERNOON','REGULAR'].indexOf(phase) >= 0) return 'b-live';
+    if(['PRE_MARKET','POST_MARKET','OVERNIGHT','AUCTION','BREAK'].indexOf(phase) >= 0) return 'b-pre';
+    return 'b-closed';
+  }
+
+  var h = '';
+
+  // 1. 顶部主标题
+  h += '<header class="top-header">';
+  h += '  <div class="title-group">';
+  h += '    <a class="back-link" href="../../../../" aria-label="返回报告归档首页">← 返回归档</a>';
+  h += '    <h1 class="main-title">';
+  h += '      <span>财经快讯 · 持仓决策座舱</span>';
+  h += '      <span class="node-badge">' + esc(node) + '</span>';
+  h += '    </h1>';
+  h += '  </div>';
+  h += '  <div class="header-meta">';
+  h += '    <span>' + esc(dateShort) + ' 观测 ｜ 涨红跌绿</span>';
+  h += '    <button type="button" class="btn-copy" id="btn-copy" aria-label="复制速报" title="复制速报">' + copyIcon + '</button>';
+  h += '  </div>';
+  h += '</header>';
+
+  // 2. 首屏 4 格 KPI 概览条
+  var kpis = (d.portfolio_kpis && typeof d.portfolio_kpis === 'object') ? d.portfolio_kpis : {};
+  var counts = d.counts || {};
+  var wModeLabel = kpis.headline_metric_label || (kpis.weight_mode === 'weighted' ? '组合加权估算' : '等权观察均幅');
+  var wChgStr = kpis.headline_metric_value || kpis.weighted_chg_str || kpis.observed_equal_chg_str || '--';
+  var wSubText = kpis.headline_metric_sub || kpis.fx_summary || ('覆盖 ' + (counts.covered || 0) + ' 只标的');
+  if(kpis.headline_metric_sub && kpis.fx_summary && kpis.headline_metric_sub.indexOf(kpis.fx_summary) < 0){
+    wSubText = kpis.headline_metric_sub + ' ｜ ' + kpis.fx_summary;
+  }
+  var upCnt = kpis.up != null ? kpis.up : (counts.up || 0);
+  var downCnt = kpis.down != null ? kpis.down : (counts.down || 0);
+  var neuCnt = kpis.neutral != null ? kpis.neutral : (counts.neutral || 0);
+  var gapCnt = kpis.gaps != null ? kpis.gaps : (counts.gaps || 0);
+  var winner = kpis.top_winner;
+  var loser = kpis.top_loser;
+  var alertCnt = kpis.alert_count || 0;
+
+  h += '<section class="kpi-strip" aria-label="组合核心指标">';
+  h += '  <div class="kpi-card">';
+  h += '    <span class="kpi-label"><span>' + esc(wModeLabel) + '</span><span class="badge ' + marketClass('A') + '">' + esc(marketLabel('A')) + '</span></span>';
+  h += '    <span class="kpi-val ' + getChgTag(wChgStr) + '" style="background:none;border:0;padding:0">' + esc(wChgStr) + '</span>';
+  h += '    <span class="kpi-sub">' + esc(wSubText) + '</span>';
+  h += '  </div>';
+
+  h += '  <div class="kpi-card">';
+  h += '    <span class="kpi-label"><span>持仓红绿分布</span></span>';
+  h += '    <span class="kpi-val"><span style="color:var(--up)">' + esc(upCnt) + '</span> / <span style="color:var(--down)">' + esc(downCnt) + '</span></span>';
+  h += '    <span class="kpi-sub">平稳 ' + esc(neuCnt) + ' 只' + (gapCnt ? ' ｜ 缺失 ' + esc(gapCnt) + ' 只' : ' ｜ 全量覆盖') + '</span>';
+  h += '  </div>';
+
+  h += '  <div class="kpi-card">';
+  h += '    <span class="kpi-label"><span>领涨 / 领跌</span></span>';
+  h += '    <span class="kpi-val" style="font-size:14px">' + (winner ? esc(winner.name) + ' <span style="color:var(--up)">' + esc(winner.chg_str) + '</span>' : '暂无领涨') + '</span>';
+  h += '    <span class="kpi-sub">' + (loser ? '领跌: ' + esc(loser.name) + ' ' + esc(loser.chg_str) : '无明显下跌标的') + '</span>';
+  h += '  </div>';
+
+  h += '  <div class="kpi-card">';
+  h += '    <span class="kpi-label"><span>风险与偏离警戒</span></span>';
+  h += '    <span class="kpi-val" style="color:' + (alertCnt > 0 ? 'var(--alert)' : 'var(--accent)') + '">' + esc(alertCnt) + ' 项</span>';
+  h += '    <span class="kpi-sub">' + (alertCnt > 0 ? '需重点核验下方 ⚠ 警戒/提示项' : '组合运行平稳，无高危警报') + '</span>';
+  h += '  </div>';
+  h += '</section>';
+
+  // 3. 首屏决策区 + 跨市场风向标
+  var decisionCards = d.decision_cards || [];
+  var msgs = d.messages || [];
+
+  h += '<div class="overview-grid">';
+  h += '<div class="hero-matrix">';
+  h += '  <div class="hero-head">';
+  h += '    <span class="hero-title">核心结论与行动观察</span>';
+  h += '    <span class="badge b-live"><span class="dot-live"></span> ' + esc(d.analysisMode === 'replay' ? '离线重放' : '实时观测') + '</span>';
+  h += '  </div>';
+  h += '  <div class="decision-bullets">';
+
+  if(decisionCards.length){
+    decisionCards.forEach(function(card){
+      var sevCls = 'sev-' + (card.severity || 'info');
+      var tagPrefix = card.severity === 'alert' ? '⚠ ' : '';
+      var aiBadge = isAiUnverified(card) ? ' <span class="badge tag-warn">AI解读·未经独立核验</span>' : '';
+      h += '    <div class="d-bullet ' + esc(sevCls) + '">';
+      h += '      <div class="d-bullet-top"><span class="d-tag">' + tagPrefix + esc(card.tag || '研判') + '</span>' + aiBadge + '<span class="d-headline">' + esc(card.headline || '') + '</span></div>';
+      if(card.detail){
+        h += '      <div class="d-detail">' + esc(card.detail) + '</div>';
+      }
+      var triggers = card.triggers || [];
+      if(triggers.length){
+        h += '      <div class="d-trigger"><b>观察触发：</b>' + esc(triggers.join('；')) + '</div>';
+      }
+      if(isAiUnverified(card)){
+        h += renderEvidenceDetails(card.evidence_ids, card.bound_facts);
+      }
+      h += '    </div>';
+    });
+  }else if(d.focus){
+    h += '    <div class="d-bullet"><div class="d-bullet-top"><span class="d-tag">市场状态</span><span class="d-headline">' + esc(d.focus) + '</span></div></div>';
+  }
+  if(d.ai_focus && typeof d.ai_focus === 'object' && d.ai_focus.text){
+    h += '    <div class="d-bullet sev-info">';
+    h += '      <div class="d-bullet-top"><span class="badge tag-warn">AI解读·未经独立核验</span><span class="d-headline">' + esc(d.ai_focus.text) + '</span></div>';
+    h += renderEvidenceDetails(d.ai_focus.evidence_ids, d.ai_focus.bound_facts);
+    h += '    </div>';
+  }
+  if(d.run_diff && typeof d.run_diff === 'object' && d.run_diff.summary_text){
+    h += '    <div class="d-bullet sev-info">';
+    h += '      <div class="d-bullet-top"><span class="d-tag">跨轮变动</span><span class="d-headline">' + esc(d.run_diff.summary_text) + '</span></div>';
+    h += '    </div>';
+  }
+
+  h += '  </div>';
+  h += '</div>';
+
+  // 3.2 跨市场风向标 (按当前活跃市场自动激活默认 Tab)
+  var indices = d.broad_indices || [];
+  var aIndices = indices.filter(function(x){ return x.category === 'A股'; });
+  var hkIndices = indices.filter(function(x){ return x.category === '港股'; });
+  var apacIndices = indices.filter(function(x){ return x.category === '日韩'; });
+  var usIndices = indices.filter(function(x){ return x.category === '美股'; });
+  var futuresIndices = indices.filter(function(x){ return x.category === '期货/夜盘' || x.category === '期指'; });
+  var fxList = d.fx || [];
+
+  var aPhase = (marketStates.A || {}).phase;
+  var hkPhase = (marketStates.HK || {}).phase;
+  var krPhase = (marketStates.KR || {}).phase;
+  var jpPhase = (marketStates.JP || {}).phase;
+  var usPhase = (marketStates.US || {}).phase;
+  var usExpectedPhase = (marketStates.US || {}).expectedPhase || usPhase;
+  var defaultIdxTab = 'idx-ashare';
+  if(['MORNING','AFTERNOON','AUCTION','BREAK'].indexOf(aPhase) >= 0){
+    defaultIdxTab = 'idx-ashare';
+  }else if(['MORNING','AFTERNOON','REGULAR'].indexOf(hkPhase) >= 0 && hkIndices.length){
+    defaultIdxTab = 'idx-hk';
+  }else if(['PRE_MARKET','REGULAR','POST_MARKET'].indexOf(usPhase) >= 0 && usIndices.length){
+    defaultIdxTab = 'idx-us';
+  }else if(aPhase === 'PRE_MARKET'){
+    if((['REGULAR','MORNING','AFTERNOON'].indexOf(krPhase) >= 0 || ['REGULAR','MORNING','AFTERNOON'].indexOf(jpPhase) >= 0) && apacIndices.length){
+      defaultIdxTab = 'idx-apac';
+    }else if(futuresIndices.length){
+      defaultIdxTab = 'idx-futures';
+    }
+  }else if((aPhase === 'CLOSED' || usExpectedPhase === 'OVERNIGHT') && futuresIndices.length){
+    defaultIdxTab = 'idx-futures';
+  }
+
+  h += '<div class="sec-head">';
+  h += '  <span>跨市场风向标</span>';
+  h += '  <span>自动定位活跃市场 · 附真实时点</span>';
+  h += '</div>';
+
+  h += '<div class="idx-tab-card">';
+  h += '  <div class="idx-tabs" role="tablist" aria-label="全球主要指数分市场切换">';
+  var tabDefs = [
+    {id:'idx-ashare', label:'A股'},
+    {id:'idx-hk', label:'港股'},
+    {id:'idx-apac', label:'日韩'},
+    {id:'idx-us', label:'美股'},
+    {id:'idx-futures', label:'期货/夜盘'}
+  ];
+  tabDefs.forEach(function(tb){
+    var act = tb.id === defaultIdxTab;
+    h += '    <button type="button" class="idx-tab' + (act ? ' active' : '') + '" role="tab" aria-selected="' + (act ? 'true' : 'false') + '" aria-controls="' + tb.id + '" data-idx-target="' + tb.id + '">' + tb.label + '</button>';
+  });
+  h += '  </div>';
+
+  function renderIdxPane(paneId, title, badgeCls, badgeText, list){
+    var act = paneId === defaultIdxTab;
+    var out = '  <div class="idx-pane' + (act ? ' active' : '') + '" id="' + paneId + '">';
+    out += '    <div class="idx-pane-top"><span class="idx-pane-name">' + esc(title) + '</span><span class="badge ' + badgeCls + '">' + esc(badgeText) + '</span></div>';
+    out += '    <div class="idx-chips-grid">';
+    if(!list.length){
+      out += '      <div style="font-size:11px;color:var(--sub);padding:4px 0">暂无有效报价</div>';
+    }else{
+      list.forEach(function(idx){
+        var tStr = idx.display_hhmm || hhmm(idx.asof);
+        out += '      <div class="t-chip"><div class="t-chip-left"><span class="t-chip-name">' + esc(idx.name) + '</span><span class="t-chip-price">' + esc(idx.price) + '</span></div><div class="t-chip-right"><span class="badge ' + getChgTag(idx.chg) + '">' + esc(idx.chg) + '</span>' + (tStr ? '<span class="t-chip-time">' + esc(tStr) + '</span>' : '') + '</div></div>';
+      });
+    }
+    out += '    </div>';
+    out += '  </div>';
+    return out;
+  }
+
+  h += renderIdxPane('idx-ashare', 'A 股核心基准指数', marketClass('A'), marketLabel('A'), aIndices);
+  h += renderIdxPane('idx-hk', '港股基准指数', marketClass('HK'), marketLabel('HK'), hkIndices);
+  h += renderIdxPane('idx-apac', '日韩亚太核心指数', 'b-history', '韩国：' + marketLabel('KR') + ' / 日本：' + marketLabel('JP'), apacIndices);
+  h += renderIdxPane('idx-us', '美股核心指数', usExpectedPhase === 'OVERNIGHT' ? 'b-history' : marketClass('US'), usExpectedPhase === 'OVERNIGHT' ? '最近常规收盘 · 夜盘参考' : marketLabel('US'), usIndices);
+  h += renderIdxPane('idx-futures', '全球期指 / 夜盘大宗', 'b-history', marketLabel('FUTURES'), futuresIndices);
+
+  if(fxList.length){
+    h += '  <div class="fx-strip"><b>汇率快照：</b>';
+    fxList.forEach(function(fx){
+      h += '<span>' + esc(fx.name) + ' <b class="num">' + esc(fx.price) + '</b> <span class="badge ' + getChgTag(fx.chg) + '">' + esc(fx.chg) + '</span></span>';
+    });
+    h += '  </div>';
+  }
+  h += '</div>';
+  h += '</div>';
+
+  // 4. 持仓全景矩阵 (消除重复，一屏排序对比 + 个股/ETF专项Tab；旧 schema 自动推导回退行)
+  var ssList = d.stock_sectors || [];
+  var etfList = d.etf_holdings || [];
+  var quotesList = d.quotes || [];
+  var covList = d.coverage || [];
+  var gapCovs = covList.filter(function(c){ return c.net === 'none'; });
+  var nonGapCovs = covList.filter(function(c){ return c.net !== 'none'; });
+
+  var actionRows = (Array.isArray(d.holding_actions) && d.holding_actions.length) ? d.holding_actions : [];
+  if(!actionRows.length && quotesList.length){
+    var ssByCode = {}, covByCode = {};
+    ssList.forEach(function(s){ if(s && s.stock_code) ssByCode[s.stock_code] = s; });
+    nonGapCovs.forEach(function(c){ if(c && c.code) covByCode[c.code] = c; });
+    actionRows = quotesList.map(function(q){
+      var ss = ssByCode[q.code];
+      var cv = covByCode[q.code];
+      return {
+        code: q.code || '',
+        name: q.name || q.code || '',
+        price: q.price != null ? String(q.price) : '--',
+        chg: q.chg != null ? String(q.chg) : '--',
+        asof: q.asof || '',
+        asof_hhmm: hhmm(q.asof),
+        src: q.src || '',
+        weight_pct: null,
+        contribution_pct: null,
+        benchmark_label: ss ? (ss.sector_name + ' ' + (ss.sector_chg || '')) : '',
+        relative_metric: ss && ss.alpha ? ('Alpha ' + ss.alpha) : '',
+        intraday_note: '',
+        linkage_note: '',
+        signal: '历史数据',
+        signal_level: 'neutral',
+        watch_trigger: (cv && cv.note) || (ss && ss.linkage) || '旧版数据结构回退展示'
+      };
+    });
+  }else if(!actionRows.length && nonGapCovs.length){
+    actionRows = nonGapCovs.map(function(c){
+      return {
+        code: c.code || '',
+        name: c.name || c.code || '',
+        price: '--',
+        chg: '--',
+        asof_hhmm: '',
+        src: '覆盖摘要',
+        weight_pct: null,
+        contribution_pct: null,
+        benchmark_label: '',
+        relative_metric: '',
+        intraday_note: '',
+        linkage_note: '',
+        signal: '覆盖记录',
+        signal_level: 'neutral',
+        watch_trigger: c.note || '旧版覆盖记录回退展示'
+      };
+    });
+  }
+
+  function isEtfCode(code){
+    var raw = String(code || '').split('.')[0];
+    return /^(50|51|52|56|58|15|16|18)/.test(raw);
+  }
+  var heldStocks = quotesList.filter(function(q){ return !isEtfCode(q.code); });
+  var heldEtfs = quotesList.filter(function(q){ return isEtfCode(q.code); });
+  var stockTabCount = Math.max(ssList.length, heldStocks.length);
+  var etfTabCount = Math.max(etfList.length, heldEtfs.length);
+  var stockRowBadge = esc(marketLabel('A'));
+
+  h += '<div class="sec-head">';
+  h += '  <span>持仓全景与操作观察</span>';
+  h += '  <span>按影响度排序 · 有效覆盖 ' + esc(quotesList.length || actionRows.length) + ' 只' + (gapCovs.length ? ' ｜ 缺失 ' + esc(gapCovs.length) + ' 只' : '') + '</span>';
+  h += '</div>';
+
+  if(gapCovs.length){
+    h += '<div class="d-bullet sev-warning" style="margin-bottom:8px">';
+    h += '  <div class="d-bullet-top"><span class="d-tag">暂未获取/停牌 (' + esc(gapCovs.length) + ')</span><span>' + gapCovs.map(function(g){ return esc(g.name || g.code) + '(' + esc(g.code) + ')'; }).join('、') + '</span></div>';
+    h += '</div>';
+  }
+
+  h += '<div class="cockpit-card">';
+  h += '  <div class="cockpit-tabs" role="tablist" aria-label="持仓分析视图切换">';
+  h += '    <button type="button" class="cockpit-tab active" role="tab" aria-selected="true" aria-controls="tab-all" data-port-target="tab-all">全景决策表 (' + esc(actionRows.length) + '只)</button>';
+  h += '    <button type="button" class="cockpit-tab" role="tab" aria-selected="false" aria-controls="tab-stocks" data-port-target="tab-stocks">个股 Alpha 透视 (' + esc(stockTabCount) + '只)</button>';
+  h += '    <button type="button" class="cockpit-tab" role="tab" aria-selected="false" aria-controls="tab-etfs" data-port-target="tab-etfs">ETF 重仓穿透 (' + esc(etfTabCount) + '只)</button>';
+  h += '  </div>';
+
+  // Tab 1: 全景决策表
+  h += '  <div class="cockpit-content" id="tab-all">';
+  if(actionRows.length){
+    h += '    <div class="action-table-wrap"><table class="action-table"><thead><tr><th>标的</th><th>现价 / 涨跌</th><th>权重 / 贡献</th><th>基准与相对表现</th><th>信号与条件观察</th></tr></thead><tbody>';
+    actionRows.forEach(function(r){
+      var wTxt = fmtPct(r.weight_pct);
+      var cTxt = fmtSignedPct(r.contribution_pct);
+      var rowTime = r.asof_hhmm || hhmm(r.asof);
+      h += '      <tr>';
+      h += '        <td><div class="tbl-name">' + esc(r.name) + ' <span class="code" style="font-weight:500;color:var(--sub)">' + esc(r.code) + '</span></div><div class="tbl-sub">' + esc(rowTime ? '时点 ' + rowTime : (r.src || '--')) + '</div></td>';
+      h += '        <td><span class="price num" style="font-weight:800">' + esc(r.price) + '</span> <span class="badge ' + getChgTag(r.chg) + '">' + esc(r.chg) + '</span>' + (r.delta_note ? '<div class="tbl-sub" style="color:var(--accent);font-weight:600">' + esc(r.delta_note) + '</div>' : '') + (r.intraday_note ? '<div class="tbl-sub">' + esc(r.intraday_note) + '</div>' : '') + '</td>';
+      h += '        <td class="num">' + esc(wTxt) + '<div class="tbl-sub">贡献 ' + esc(cTxt) + '</div></td>';
+      h += '        <td>' + (r.relative_metric ? '<span class="badge tag-info">' + esc(r.relative_metric) + '</span>' : '<span class="tbl-sub">--</span>') + (r.benchmark_label ? '<div class="tbl-sub">' + esc(r.benchmark_label) + '</div>' : '') + (r.linkage_note ? '<div class="tbl-sub">' + esc(r.linkage_note) + '</div>' : '') + '</td>';
+      var sigPrefix = r.signal_level === 'alert' ? '⚠ ' : '';
+      var aiTipHtml = '';
+      if(r.ai_trigger){
+        aiTipHtml = '<div class="tbl-sub" style="margin-top:4px"><span class="badge tag-warn" style="margin-right:4px">AI解读·未经独立核验</span>' + esc(r.ai_trigger) + renderEvidenceDetails(r.ai_trigger_evidence_ids, r.ai_trigger_bound_facts) + '</div>';
+      }
+      h += '        <td class="tbl-trigger"><span class="badge ' + getSignalTag(r.signal_level) + '" style="margin-right:4px">' + sigPrefix + esc(r.signal || '观察') + '</span>' + esc(r.watch_trigger || '') + aiTipHtml + '</td>';
+      h += '      </tr>';
+    });
+    h += '    </tbody></table></div>';
+  }else{
+    h += '    <div class="stock-hint">暂无有效持仓行情数据。</div>';
+  }
+  h += '  </div>';
+
+  // Tab 2: 个股 Alpha 透视
+  h += '  <div class="cockpit-content" id="tab-stocks" style="display:none">';
+  if(ssList.length === 0 && heldStocks.length === 0){
+    h += '    <div class="stock-hint">当前持仓组合未配置个股，全部为指数/行业 ETF 配置。</div>';
+  }else{
+    var renderedStockCodes = {};
+    ssList.forEach(function(s){
+      renderedStockCodes[s.stock_code] = true;
+      var alphaVal = s.alpha_val || 0;
+      var alphaCls = alphaVal > 0 ? 'tag-info' : (alphaVal < -1.5 ? 'tag-warn' : 'tag-neu');
+      h += '    <div class="stock-card-row">';
+      h += '      <div class="stock-line-1">';
+      h += '        <div><b>' + esc(s.stock_name) + '</b> <span class="code">' + esc(s.stock_code) + '</span> <span class="badge b-closed">' + stockRowBadge + '</span></div>';
+      h += '        <div><span class="price num">' + esc(s.stock_price) + '</span> <span class="badge ' + getChgTag(s.stock_chg) + '">' + esc(s.stock_chg) + '</span></div>';
+      h += '      </div>';
+      h += '      <div class="stock-line-2">';
+      h += '        <span>基准: ' + esc(s.sector_name) + ' (' + esc(s.sector_chg) + ')</span>';
+      h += '        <span class="badge ' + alphaCls + '">超额 Alpha ' + esc(s.alpha) + '</span>';
+      h += '        <span>行业: ' + esc(s.industry) + '</span>';
+      h += '      </div>';
+      h += '      <div class="stock-hint"><b>研判定调:</b> ' + esc(s.linkage) + '</div>';
+      h += '    </div>';
+    });
+    heldStocks.forEach(function(q){
+      if(renderedStockCodes[q.code]) return;
+      h += '    <div class="stock-card-row">';
+      h += '      <div class="stock-line-1">';
+      h += '        <div><b>' + esc(q.name) + '</b> <span class="code">' + esc(q.code) + '</span> <span class="badge b-closed">' + esc(q.market || stockRowBadge) + '</span></div>';
+      h += '        <div><span class="price num">' + esc(q.price) + '</span> <span class="badge ' + getChgTag(q.chg) + '">' + esc(q.chg) + '</span></div>';
+      h += '      </div>';
+      h += '      <div class="stock-line-2"><span>来源: ' + esc(q.src || '实时行情') + '</span><span>时点: ' + esc(q.asof || '') + '</span></div>';
+      h += '    </div>';
+    });
+  }
+  h += '  </div>';
+
+  // Tab 3: ETF 重仓穿透
+  h += '  <div class="cockpit-content" id="tab-etfs" style="display:none">';
+  if(etfList.length === 0 && heldEtfs.length === 0){
+    h += '    <div class="etf-block"><div class="etf-driving">当前持仓组合未配置 ETF 基金。</div></div>';
+  }else{
+    var renderedEtfCodes = {};
+    etfList.forEach(function(etf){
+      renderedEtfCodes[etf.etf_code] = true;
+      var devBadge = '';
+      var proxyGap = (etf.proxy_return_gap_pct != null) ? etf.proxy_return_gap_pct : etf.estimated_deviation_pct;
+      if(isFiniteNum(proxyGap)){
+        var covW = isFiniteNum(etf.covered_weight_pct) ? etf.covered_weight_pct : 0;
+        var devCls = (covW >= 50 && Math.abs(proxyGap) >= 1.5) ? 'tag-warn' : 'tag-info';
+        devBadge = '<span class="badge ' + devCls + '">代理差 ' + fmtSignedPct(proxyGap) + '</span>';
+      }
+      h += '    <div class="etf-block">';
+      h += '      <div class="etf-top">';
+      h += '        <span class="etf-title">' + esc(etf.etf_name) + ' (' + esc(etf.etf_code) + ') <span class="badge ' + getChgTag(etf.etf_chg) + '">' + esc(etf.etf_price) + ' (' + esc(etf.etf_chg) + ')</span></span>';
+      h += '        <span>' + devBadge + '</span>';
+      h += '      </div>';
+      h += '      <div class="etf-driving"><b>穿透归因：</b>' + esc(etf.driving) + '</div>';
+      h += '      <div class="etf-chips">';
+      (etf.holdings || []).forEach(function(hld){
+        var usTickerBadge = hld.us_ticker ? ' <span style="font-size:9.5px;color:var(--accent)">[' + esc(hld.us_ticker) + ']</span>' : '';
+        h += '        <span class="holding-chip"><b>' + esc(hld.name) + '</b>' + usTickerBadge + ' ' + esc(hld.weight) + ' <span class="badge ' + getChgTag(hld.chg) + '">' + esc(hld.chg) + '</span></span>';
+      });
+      h += '      </div>';
+      h += '    </div>';
+    });
+    heldEtfs.forEach(function(q){
+      var rawEtfCode = String(q.code || '').split('.')[0];
+      if(renderedEtfCodes[q.code] || renderedEtfCodes[rawEtfCode]) return;
+      h += '    <div class="etf-block">';
+      h += '      <div class="etf-top">';
+      h += '        <span class="etf-title">' + esc(q.name) + ' (' + esc(q.code) + ') <span class="badge ' + getChgTag(q.chg) + '">' + esc(q.price) + ' (' + esc(q.chg) + ')</span></span>';
+      h += '        <span class="badge b-closed">场内ETF</span>';
+      h += '      </div>';
+      h += '      <div class="etf-driving"><b>穿透归因：</b>实时量价跟踪中（暂无预置重仓权重明细）</div>';
+      h += '    </div>';
+    });
+  }
+  h += '  </div>';
+  h += '</div>';
+
+  // 5. 精选事件与要闻归因 (按 origin 过滤内置行情/快讯摘要，不再因固定 ID 误吞 AI 研判)
+  var eventItems = d.event_analysis || [];
+  var extraInsightMsgs = msgs.filter(function(m){
+    if(m.origin === 'system_summary' || m.origin === 'system_news_summary') return false;
+    if(m.origin) return true;
+    return ['M01','M02','M03','M04'].indexOf(m.id) < 0;
+  });
+
+  h += '<div class="sec-head">';
+  h += '  <span>事件归因与高信号要闻</span>';
+  h += '  <span>过滤行情复述 · 聚焦持仓催化</span>';
+  h += '</div>';
+
+  h += '<div class="major-news-list">';
+  if(!extraInsightMsgs.length && !eventItems.length){
+    h += '  <div class="news-item"><div class="news-body">本时段未监测到增量高信号新闻，当前以盘面量价与跨市场估值偏离为主要决策依据。</div></div>';
+  }else{
+    extraInsightMsgs.forEach(function(m){
+      var impactClass = (m.dir === 'up' || m.strength === '强') ? 'impact-high' : 'impact-med';
+      var safeUrl = (m.url && /^https?:\/\//i.test(m.url)) ? esc(m.url) : '';
+      var aiMsg = isAiUnverified(m);
+      var aiBadge = aiMsg ? '<span class="badge tag-warn" style="margin-right:4px">AI解读·未经独立核验</span>' : '';
+      var srcLabel = aiMsg ? ('依据/引用信源：' + esc(m.source || '已获事实包')) : esc(m.source || '外部研判');
+      var linkHtml = safeUrl ? ' ｜ <a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">引用信源↗</a>' : '';
+      h += '  <div class="news-item ' + impactClass + '">';
+      h += '    <div class="news-top"><span class="news-title">' + aiBadge + esc(m.codes || '深度归因') + ' ｜ ' + esc(m.nature || '投研研判') + '</span><span class="news-meta">' + esc(m.time || '') + (m.time ? ' ｜ ' : '') + srcLabel + linkHtml + '</span></div>';
+      h += '    <div class="news-body">' + esc(m.content || '') + '</div>';
+      if(m.impact){
+        h += '    <div class="news-impact"><b class="news-impact-label">影响判断</b><span class="news-impact-text">' + esc(m.impact) + '</span></div>';
+      }
+      if(aiMsg){
+        h += renderEvidenceDetails(m.evidence_ids, m.bound_facts);
+      }
+      h += '  </div>';
+    });
+    eventItems.slice(0, 6).forEach(function(ev){
+      var impactClass = ev.is_direct_holding ? 'impact-high' : 'impact-med';
+      var safeUrl = (ev.url && /^https?:\/\//i.test(ev.url)) ? esc(ev.url) : '';
+      var linkHtml = safeUrl ? ' ｜ <a href="' + safeUrl + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">原文↗</a>' : '';
+      h += '  <div class="news-item ' + impactClass + '">';
+      var newBadge = ev.is_new ? '<span class="badge tag-info" style="margin-right:4px">NEW</span>' : '';
+      h += '    <div class="news-top"><span class="news-title">' + newBadge + '<span class="badge ' + (ev.is_direct_holding ? 'tag-up' : 'tag-neu') + '" style="margin-right:4px">' + esc(ev.is_direct_holding ? '持仓直接相关' : '宏观/行业') + '</span>' + esc(ev.title) + '</span><span class="news-meta">' + esc(ev.hhmm || ev.time) + ' ｜ ' + esc(ev.source) + linkHtml + '</span></div>';
+      h += '    <div class="news-body">' + esc(ev.content) + '</div>';
+      h += '    <div class="news-impact"><b class="news-impact-label">关联标的</b><span class="news-impact-text">' + esc(ev.codes) + '</span></div>';
+      h += '  </div>';
+    });
+  }
+  h += '</div>';
+
+  // 5.1 可折叠 7x24 实时要闻原始流溯源
+  var liveNews = d.news || [];
+  if(liveNews.length){
+    h += '<details style="margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px">';
+    h += '  <summary class="live-news-toggle" style="font-size:12px;font-weight:700;color:var(--ink)">7x24 实时快讯原始流溯源（共 ' + esc(liveNews.length) + ' 条，点击展开）</summary>';
+    h += '  <div style="margin-top:8px;display:flex;flex-direction:column;gap:6px">';
+    liveNews.forEach(function(n){
+      var nUrl = (n.url && /^https?:\/\//i.test(n.url)) ? esc(n.url) : '';
+      var nTag = n.codes ? ' <span class="badge tag-neu">' + esc(n.codes) + '</span>' : '';
+      h += '    <div style="font-size:12px;line-height:1.5;padding:7px 8px;background:var(--card-subtle);border-radius:var(--radius-sm)">';
+      h += '      <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:2px;color:var(--sub);font-size:11px"><span>[' + esc(n.time || '') + '] ' + esc(n.source || '') + nTag + '</span>' + (nUrl ? '<a href="' + nUrl + '" target="_blank" rel="noopener noreferrer" style="color:var(--accent)">原文↗</a>' : '') + '</div>';
+      h += '      <div>' + esc(n.content || '') + '</div>';
+      h += '    </div>';
+    });
+    h += '  </div>';
+    h += '</details>';
+  }
+
+  // 6. 尾部声明与免责
+  h += '<div style="margin-top:20px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--sub);text-align:center">';
+  h += '  ' + esc(d.notice || '财经快讯 · 实时行情与公开信息整理 ｜ 仅供投研参考，不构成投资建议。');
+  h += '</div>';
+
+  document.getElementById('app').innerHTML = h;
+
+  // 全局交互函数绑定与标准事件委托
+  window.switchIdx = function(paneId){
+    if(!document.querySelectorAll) return;
+    document.querySelectorAll('.idx-pane').forEach(function(p){ p.classList.toggle('active', p.id === paneId); });
+    document.querySelectorAll('.idx-tab').forEach(function(t){
+      var isActive = t.getAttribute('data-idx-target') === paneId;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  };
+
+  window.switchPortTab = function(tabId){
+    ['tab-all','tab-stocks','tab-etfs'].forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) el.style.display = (id === tabId ? 'block' : 'none');
+    });
+    if(!document.querySelectorAll) return;
+    document.querySelectorAll('.cockpit-tab').forEach(function(t){
+      var isActive = t.getAttribute('data-port-target') === tabId;
+      t.classList.toggle('active', isActive);
+      t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  };
+
+  if(document.querySelectorAll){
+    document.querySelectorAll('.idx-tab[data-idx-target]').forEach(function(btn){
+      btn.addEventListener('click', function(){ window.switchIdx(btn.getAttribute('data-idx-target')); });
+    });
+    document.querySelectorAll('.cockpit-tab[data-port-target]').forEach(function(btn){
+      btn.addEventListener('click', function(){ window.switchPortTab(btn.getAttribute('data-port-target')); });
+    });
+  }
+  var copyBtnEl = document.getElementById('btn-copy');
+  if(copyBtnEl && copyBtnEl.addEventListener){ copyBtnEl.addEventListener('click', function(){ window.copyBrief(); }); }
+
+  window.copyBrief = function(){
+    var txt = '【财经快讯 · 持仓决策座舱 (' + (d.node || '') + ' ' + (d.period || '') + ')】\n';
+    if(wChgStr && wChgStr !== '--') txt += wModeLabel + '：' + wChgStr + '（红 ' + upCnt + ' / 绿 ' + downCnt + '）\n';
+    if(decisionCards.length){
+      decisionCards.forEach(function(c){
+        var aiTag = isAiUnverified(c) ? '[AI解读·未经独立核验] ' : '';
+        txt += '• ' + aiTag + '[' + (c.tag || '研判') + '] ' + (c.headline || '') + '\n';
+      });
+    }else if(d.focus){
+      txt += '核心定调：' + d.focus + '\n';
+    }
+    if(d.ai_focus && typeof d.ai_focus === 'object' && d.ai_focus.text){
+      txt += '• [AI解读·未经独立核验] ' + d.ai_focus.text + '\n';
+    }
+    var pageUrl = (typeof window !== 'undefined' && window.location && /^https?:\/\//i.test(window.location.href)) ? window.location.href : '';
+    if(pageUrl) txt += '----------------------------\n报告链接：' + pageUrl + '\n';
+    txt += '以上为实时行情与公开信息汇总，仅供参考。';
+
+    if(typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){
+        var btn = document.getElementById('btn-copy');
+        if(btn){
+          btn.innerHTML = copiedIcon;
+          btn.setAttribute('aria-label', '已复制');
+          btn.title = '已复制';
+          clearTimeout(copyResetTimer);
+          copyResetTimer = setTimeout(function(){
+            btn.innerHTML = copyIcon;
+            btn.setAttribute('aria-label', '复制速报');
+            btn.title = '复制速报';
+          }, 2000);
+        }
+      });
+    }else if(typeof alert !== 'undefined'){
+      alert('已生成速报文本：\n\n' + txt);
+    }
+  };
+})();
+</script>
+</body>
+</html>
